@@ -211,6 +211,19 @@ body{
   -webkit-tap-highlight-color:transparent}
 .linkbtn b{font-size:13px;font-weight:400;opacity:.95}
 .linkbtn:active{background:rgba(216,174,102,.2)}
+.prow{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(216,174,102,.16);margin-bottom:8px}
+.prow .pn{flex:1;min-width:0;font-family:var(--ui);font-size:13px;color:var(--ivory)}
+.prow .pn small{display:block;font-size:9.5px;color:var(--muted2);direction:ltr;text-align:right;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.prow button{background:transparent;border:1px solid rgba(216,174,102,.24);border-radius:10px;color:var(--gold2);
+  font-family:var(--ui);font-size:11px;padding:7px 9px;cursor:pointer}
+.prow .pdel{border-color:rgba(255,255,255,.14);color:var(--muted2)}
+.prow input{flex:1;min-width:0;font-family:var(--ui);font-size:13px;color:var(--ivory);background:rgba(0,0,0,.3);
+  border:1px solid rgba(216,174,102,.3);border-radius:10px;padding:8px 10px;outline:none}
+.padd{padding-top:12px;border-top:1px solid rgba(255,255,255,.08);margin-top:4px}
+.paddh{font-family:'Amiri',serif;font-size:15px;color:var(--gold2);margin:0 0 10px}
+.pempty{font-family:var(--ui);font-size:12px;line-height:1.9;color:var(--muted2);margin:2px 0 10px}
 .lnote{font-family:var(--ui);font-size:12px;line-height:1.9;color:var(--ivory2);margin:2px 0 12px}
 .dgrp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px}
 .dgrp span{font-family:'Amiri',serif;font-size:16px;color:var(--gold2)}
@@ -741,16 +754,23 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
     <div class="sheet-ft"><button class="btn btn-primary" id="btnCloseWho">خلصت</button></div>
   </div>
 
-  <div class="sheet" id="sheetLink">
+  <div class="sheet" id="sheetPrograms">
     <div class="sheet-hd">
       <div class="grab"></div>
-      <h2>لينك الأذكار</h2>
+      <h2>برامجك</h2>
     </div>
-    <div class="sheet-body" style="padding-bottom:10px">
-      <p class="lnote">حطي لينك برنامج الأذكار اللي بتتابعي بيه، والزرار هيفتحه على طول. بيتحفظ على تليفونك بس.</p>
-      <input class="field" id="linkUrl" placeholder="https://…" inputmode="url" autocomplete="off" dir="ltr">
+    <div class="sheet-body" style="padding-bottom:6px">
+      <div id="progList"></div>
+      <div class="padd">
+        <div class="paddh">+ ضيفي برنامج</div>
+        <label class="flab">اسم البرنامج</label>
+        <input class="field" id="progName" placeholder="مثلاً: الأذكار" autocomplete="off">
+        <label class="flab">اللينك</label>
+        <input class="field" id="progUrl" placeholder="https://…" inputmode="url" autocomplete="off" dir="ltr">
+        <button class="btn btn-primary" id="btnSaveProg" style="margin-top:12px">حفظ البرنامج</button>
+      </div>
     </div>
-    <div class="sheet-ft"><button class="btn btn-primary" id="btnSaveLink">حفظ</button></div>
+    <div class="sheet-ft"><button class="btn" id="btnCloseProgs">خلصت</button></div>
   </div>
 
   <div class="sheet" id="sheetDebt">
@@ -1044,7 +1064,7 @@ const HADITH2='وقال صلى الله عليه وسلم: «تَبَسُّمُ�
 const AYAT_KURSI="اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
 /* ---------------- state ---------------- */
 const KEY='sirat.v1';
-const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''},links:{dhikr:''}});
+const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''},links:{dhikr:'',programs:[]}});
 let state=blank();
 try{ const raw=localStorage.getItem(KEY); if(raw){ const p=JSON.parse(raw); if(p&&p.v===1) state=Object.assign(blank(),p); } }catch(e){}
 if(!state.stations||!state.stations.length){ state.stations=DEFAULT_STATIONS.map(x=>({id:uid(),t:x.t,when:x.when||'أي وقت',d:x.d||'',done:{}})); }
@@ -1052,7 +1072,11 @@ if(!state.debts) state.debts=[];
 if(!state.prayers) state.prayers={};
 if(!state.zakat) state.zakat={};
 if(!state.money) state.money={have:''};
-if(!state.links) state.links={dhikr:''};
+if(!state.links) state.links={dhikr:'',programs:[]};
+if(!state.links.programs) state.links.programs=[];
+if(state.links.dhikr&&!state.links.programs.length){
+  state.links.programs.push({id:'p'+Date.now(),name:'الأذكار',url:state.links.dhikr});
+}
 /* stations keep their ayah reference; older saved stations get it back by name */
 const STN_REF={'أذكار الاستيقاظ':'الكهف: ٢٤','الوضوء':'البقرة: ٢٢٢','أذكار الصباح':'الروم: ١٧','اللبس':'الأعراف: ٢٦','الخروج من البيت':'الطلاق: ٣','ورد القرآن':'الإسراء: ٩','صلاة الضحى':'الضحى: ١','أذكار الطعام':'النحل: ١١٤','أذكار النوم':'الزمر: ٤٢'};
 state.stations.forEach(st=>{ if(st.ref===undefined) st.ref=STN_REF[st.t]||''; });
@@ -1886,7 +1910,7 @@ function renderDeeds(){
     $$('.deed:not(.edit):not(.own)',list).forEach(b=>b.addEventListener('click',()=>addGood(b.dataset.k,b)));
     $$('[data-open]',list).forEach(b=>{
       let t=null,long=false;
-      b.addEventListener('pointerdown',()=>{ long=false; t=setTimeout(()=>{ long=true; if(b.dataset.open==='dhikr') openLinkSheet(true); },600); });
+      b.addEventListener('pointerdown',()=>{ long=false; t=setTimeout(()=>{ long=true; if(b.dataset.open==='dhikr') openProgramsSheet(); },600); });
       ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{ if(t) clearTimeout(t); }));
       b.addEventListener('click',e=>{ e.stopPropagation(); if(long){ long=false; return; } openLink(b.dataset.open); });
     });
@@ -2205,24 +2229,64 @@ function normUrl(v){
   if(!/^https?:\/\//i.test(u)) u='https://'+u.replace(/^\/+/,'');
   return u;
 }
+function programs(){
+  if(!state.links) state.links={dhikr:'',programs:[]};
+  if(!state.links.programs) state.links.programs=[];
+  return state.links.programs;
+}
+let editingProg=null;
 function openLink(kind){
   if(kind==='quran'){ window.open(QURAN_LINK,'_blank','noopener'); return; }
-  const u=(state.links&&state.links.dhikr)||'';
-  if(!u){ openLinkSheet(false); return; }
-  window.open(u,'_blank','noopener');
+  const list=programs();
+  if(list.length===1){ window.open(list[0].url,'_blank','noopener'); return; }
+  openProgramsSheet();
 }
-function openLinkSheet(prefill){
-  const el=$('#linkUrl');
-  if(el) el.value=prefill?((state.links&&state.links.dhikr)||''):'';
-  openSheet('sheetLink');
+function openProgramsSheet(){
+  editingProg=null;
+  const n=$('#progName'), u=$('#progUrl');
+  if(n) n.value=''; if(u) u.value='';
+  renderPrograms();
+  openSheet('sheetPrograms');
 }
-function saveLink(){
-  const u=normUrl($('#linkUrl').value);
-  if(!u){ toast('حطي اللينك الأول'); return; }
-  state.links=state.links||{dhikr:''};
-  state.links.dhikr=u; save();
-  closeSheet('sheetLink'); toast('اتحفظ على تليفونك بس');
-  window.open(u,'_blank','noopener');
+function renderPrograms(){
+  const box=$('#progList'); if(!box) return;
+  const list=programs();
+  if(!list.length){
+    box.innerHTML=`<p class="pempty">لسه مفيش برنامج متحفظ. ضيفي واحد من تحت، وهيتحفظ على تليفونك بس.</p>`;
+    return;
+  }
+  box.innerHTML=list.map(p=>editingProg===p.id
+    ? `<div class="prow"><input id="progRename" value="${esc(p.name)}">
+         <button data-saverename="${p.id}">حفظ</button>
+         <button class="pdel" data-cancelrename="1">✕</button></div>`
+    : `<div class="prow"><span class="pn">${esc(p.name)}<small>${esc(p.url)}</small></span>
+         <button data-openprog="${p.id}">فتح</button>
+         <button data-renameprog="${p.id}">✎</button>
+         <button class="pdel" data-delprog="${p.id}">✕</button></div>`).join('');
+  $$('[data-openprog]',box).forEach(b=>b.addEventListener('click',()=>{
+    const p=programs().find(x=>x.id===b.dataset.openprog); if(p) window.open(p.url,'_blank','noopener');
+  }));
+  $$('[data-renameprog]',box).forEach(b=>b.addEventListener('click',()=>{ editingProg=b.dataset.renameprog; renderPrograms(); }));
+  $$('[data-cancelrename]',box).forEach(b=>b.addEventListener('click',()=>{ editingProg=null; renderPrograms(); }));
+  $$('[data-saverename]',box).forEach(b=>b.addEventListener('click',()=>{
+    const p=programs().find(x=>x.id===b.dataset.saverename); const inp=$('#progRename');
+    if(p&&inp){ const v=(inp.value||'').trim(); if(v){ p.name=v; save(); toast('اتحفظ'); } }
+    editingProg=null; renderPrograms();
+  }));
+  $$('[data-delprog]',box).forEach(b=>b.addEventListener('click',()=>{
+    state.links.programs=programs().filter(x=>x.id!==b.dataset.delprog); save(); renderPrograms(); toast('اتمسح');
+  }));
+}
+function saveProgram(){
+  const nameEl=$('#progName'), urlEl=$('#progUrl');
+  const name=((nameEl&&nameEl.value)||'').trim();
+  const url=normUrl(urlEl&&urlEl.value);
+  if(!url){ toast('حطي اللينك الأول'); return; }
+  programs().push({id:'p'+Date.now()+Math.floor(Math.random()*99),name:name||'برنامج',url});
+  save();
+  if(nameEl) nameEl.value=''; if(urlEl) urlEl.value='';
+  renderPrograms();
+  toast('اتحفظ على تليفونك بس');
 }
 
 /* ---------------- people ---------------- */
@@ -2512,7 +2576,8 @@ $('#btnAddDebt').addEventListener('click',()=>{
 });
 $$('.dopt').forEach(b=>b.addEventListener('click',()=>setDebtDir(b.dataset.dir)));
 $('#btnSaveDebt').addEventListener('click',saveDebt);
-$('#btnSaveLink').addEventListener('click',saveLink);
+$('#btnSaveProg').addEventListener('click',saveProgram);
+$('#btnCloseProgs').addEventListener('click',()=>closeSheet('sheetPrograms'));
 $$('.tab2').forEach(t=>t.addEventListener('click',()=>{
   peopleTab=t.dataset.list;
   $$('.tab2').forEach(x=>x.classList.toggle('on',x===t));
