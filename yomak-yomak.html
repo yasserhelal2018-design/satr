@@ -203,6 +203,15 @@ body{
 .msum .mk{font-family:var(--ui);font-size:12px;color:var(--ivory2)}
 .msum .mv{font-family:var(--ui);font-size:16px;font-weight:600;color:var(--gold2)}
 .mcard+.mcard{margin-top:10px}
+.deedrow{display:flex;gap:7px;align-items:center;margin:0 0 8px}
+.deedrow .deed{flex:1;margin:0}
+.linkbtn{flex:0 0 auto;width:54px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:rgba(216,174,102,.10);border:1px solid rgba(216,174,102,.26);border-radius:14px;
+  color:var(--gold2);font-family:var(--ui);font-size:9.5px;line-height:1.25;cursor:pointer;padding:6px 2px;
+  -webkit-tap-highlight-color:transparent}
+.linkbtn b{font-size:13px;font-weight:400;opacity:.95}
+.linkbtn:active{background:rgba(216,174,102,.2)}
+.lnote{font-family:var(--ui);font-size:12px;line-height:1.9;color:var(--ivory2);margin:2px 0 12px}
 .dgrp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px}
 .dgrp span{font-family:'Amiri',serif;font-size:16px;color:var(--gold2)}
 .dgrp b{font-family:var(--ui);font-size:13px;font-weight:600;color:var(--ivory2)}
@@ -732,6 +741,18 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
     <div class="sheet-ft"><button class="btn btn-primary" id="btnCloseWho">خلصت</button></div>
   </div>
 
+  <div class="sheet" id="sheetLink">
+    <div class="sheet-hd">
+      <div class="grab"></div>
+      <h2>لينك الأذكار</h2>
+    </div>
+    <div class="sheet-body" style="padding-bottom:10px">
+      <p class="lnote">حطي لينك برنامج الأذكار اللي بتتابعي بيه، والزرار هيفتحه على طول. بيتحفظ على تليفونك بس.</p>
+      <input class="field" id="linkUrl" placeholder="https://…" inputmode="url" autocomplete="off" dir="ltr">
+    </div>
+    <div class="sheet-ft"><button class="btn btn-primary" id="btnSaveLink">حفظ</button></div>
+  </div>
+
   <div class="sheet" id="sheetDebt">
     <div class="sheet-hd">
       <div class="grab"></div>
@@ -1023,7 +1044,7 @@ const HADITH2='وقال صلى الله عليه وسلم: «تَبَسُّمُ�
 const AYAT_KURSI="اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
 /* ---------------- state ---------------- */
 const KEY='sirat.v1';
-const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''}});
+const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''},links:{dhikr:''}});
 let state=blank();
 try{ const raw=localStorage.getItem(KEY); if(raw){ const p=JSON.parse(raw); if(p&&p.v===1) state=Object.assign(blank(),p); } }catch(e){}
 if(!state.stations||!state.stations.length){ state.stations=DEFAULT_STATIONS.map(x=>({id:uid(),t:x.t,when:x.when||'أي وقت',d:x.d||'',done:{}})); }
@@ -1031,6 +1052,7 @@ if(!state.debts) state.debts=[];
 if(!state.prayers) state.prayers={};
 if(!state.zakat) state.zakat={};
 if(!state.money) state.money={have:''};
+if(!state.links) state.links={dhikr:''};
 /* stations keep their ayah reference; older saved stations get it back by name */
 const STN_REF={'أذكار الاستيقاظ':'الكهف: ٢٤','الوضوء':'البقرة: ٢٢٢','أذكار الصباح':'الروم: ١٧','اللبس':'الأعراف: ٢٦','الخروج من البيت':'الطلاق: ٣','ورد القرآن':'الإسراء: ٩','صلاة الضحى':'الضحى: ١','أذكار الطعام':'النحل: ١١٤','أذكار النوم':'الزمر: ٤٢'};
 state.stations.forEach(st=>{ if(st.ref===undefined) st.ref=STN_REF[st.t]||''; });
@@ -1829,8 +1851,11 @@ function renderDeeds(){
           html+=`<div class="deed edit"><span class="lbl">${g.t}</span>
             <input class="ny-input" data-k="${g.k}" value="${niyyahOf(g.k).replace(/"/g,'&quot;')}"></div>`;
         }else{
-          html+=`<button class="deed${on?' on':''}" data-k="${g.k}"><span class="mark"></span>
+          const card=`<button class="deed${on?' on':''}" data-k="${g.k}"><span class="mark"></span>
             <span class="lbl">${g.t}<em class="ny">${niyyahOf(g.k)}</em>${g.m?`<em class="purpose"><b>المقصد:</b> ${g.m}</em>`:''}</span></button>`;
+          if(g.k==='quran') html+=`<div class="deedrow">${card}<button class="linkbtn" data-open="quran" aria-label="افتحي المصحف"><b>↗</b><span>القرآن</span></button></div>`;
+          else if(g.k==='tasbih') html+=`<div class="deedrow">${card}<button class="linkbtn" data-open="dhikr" aria-label="افتحي الأذكار"><b>↗</b><span>الأذكار</span></button></div>`;
+          else html+=card;
         }
       });
     });
@@ -1859,6 +1884,12 @@ function renderDeeds(){
     if(ag) ag.addEventListener('click',()=>{ addOpen='good'; addMq=null; addNyTouched=false; addNyVal=''; renderDeeds(); });
     if(addOpen==='good') bindOwnAdd('good');
     $$('.deed:not(.edit):not(.own)',list).forEach(b=>b.addEventListener('click',()=>addGood(b.dataset.k,b)));
+    $$('[data-open]',list).forEach(b=>{
+      let t=null,long=false;
+      b.addEventListener('pointerdown',()=>{ long=false; t=setTimeout(()=>{ long=true; if(b.dataset.open==='dhikr') openLinkSheet(true); },600); });
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{ if(t) clearTimeout(t); }));
+      b.addEventListener('click',e=>{ e.stopPropagation(); if(long){ long=false; return; } openLink(b.dataset.open); });
+    });
     $$('.ny-input',list).forEach(inp=>{
       inp.addEventListener('change',()=>{ setNiyyah(inp.dataset.k,inp.value); toast('النوايا بتاعتك هي اللي تمشي'); });
       inp.addEventListener('blur',()=>{ setNiyyah(inp.dataset.k,inp.value); });
@@ -2166,6 +2197,34 @@ function renderStations(){
 }
 function openStations(){ editStations=false; $('#btnEditStations').textContent='تعديل'; renderPrayerGrid(); renderStations(); openSheet('sheetStations'); }
 
+/* ---------------- buttons that open her other programs ---------------- */
+const QURAN_LINK='https://yasserhelal2018-design.github.io/satr/satr-reader-single.html';
+function normUrl(v){
+  let u=(v||'').trim();
+  if(!u) return '';
+  if(!/^https?:\/\//i.test(u)) u='https://'+u.replace(/^\/+/,'');
+  return u;
+}
+function openLink(kind){
+  if(kind==='quran'){ window.open(QURAN_LINK,'_blank','noopener'); return; }
+  const u=(state.links&&state.links.dhikr)||'';
+  if(!u){ openLinkSheet(false); return; }
+  window.open(u,'_blank','noopener');
+}
+function openLinkSheet(prefill){
+  const el=$('#linkUrl');
+  if(el) el.value=prefill?((state.links&&state.links.dhikr)||''):'';
+  openSheet('sheetLink');
+}
+function saveLink(){
+  const u=normUrl($('#linkUrl').value);
+  if(!u){ toast('حطي اللينك الأول'); return; }
+  state.links=state.links||{dhikr:''};
+  state.links.dhikr=u; save();
+  closeSheet('sheetLink'); toast('اتحفظ على تليفونك بس');
+  window.open(u,'_blank','noopener');
+}
+
 /* ---------------- people ---------------- */
 let peopleTab='life', personCb=null;
 const NOTES={
@@ -2453,6 +2512,7 @@ $('#btnAddDebt').addEventListener('click',()=>{
 });
 $$('.dopt').forEach(b=>b.addEventListener('click',()=>setDebtDir(b.dataset.dir)));
 $('#btnSaveDebt').addEventListener('click',saveDebt);
+$('#btnSaveLink').addEventListener('click',saveLink);
 $$('.tab2').forEach(t=>t.addEventListener('click',()=>{
   peopleTab=t.dataset.list;
   $$('.tab2').forEach(x=>x.classList.toggle('on',x===t));
