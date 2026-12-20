@@ -378,6 +378,8 @@ label.flab{display:block;font-family:var(--ui);font-size:11.5px;color:var(--mute
   font-family:var(--ui);font-size:12.5px;color:var(--gold2);padding:10px 16px;border-radius:13px;
   background:rgba(16,23,40,.96);border:1px solid rgba(216,174,102,.28);opacity:0;transition:all .4s ease;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-14px)}
+.toast.top.on{transform:translate(-50%,0)}
 
 
 .segbtn .dot.cool{background:#9aa5bd}
@@ -1109,7 +1111,7 @@ function agoLabel(ts){ if(!ts) return 'لسه';
 
 /* ---------------- ui helpers ---------------- */
 let toastT=null;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('top',anySheet()); t.classList.add('on');
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
 function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); const t=$('#toast'); if(t) t.classList.remove('on'); }
 function anySheet(){ return $$('.sheet').some(s=>s.classList.contains('on')); }
@@ -1879,9 +1881,7 @@ function renderDeeds(){
         }else{
           const card=`<button class="deed${on?' on':''}" data-k="${g.k}"><span class="mark"></span>
             <span class="lbl">${g.t}<em class="ny">${niyyahOf(g.k)}</em>${g.m?`<em class="purpose"><b>المقصد:</b> ${g.m}</em>`:''}</span></button>`;
-          if(g.k==='quran') html+=`<div class="deedrow">${card}<button class="linkbtn" data-open="quran" aria-label="افتحي المصحف"><b>↗</b><span>القرآن</span></button></div>`;
-          else if(g.k==='tasbih') html+=`<div class="deedrow">${card}<button class="linkbtn" data-open="dhikr" aria-label="افتحي الأذكار"><b>↗</b><span>الأذكار</span></button></div>`;
-          else html+=card;
+          html+=`<div class="deedrow">${card}<button class="linkbtn" data-open="${g.k}" aria-label="برامج ${g.t}"><b>↗</b><span>برامج</span></button></div>`;
         }
       });
     });
@@ -1890,10 +1890,11 @@ function renderDeeds(){
       html+='<div class="grp">اللي كتبتيه بنفسك</div>';
       ownG.forEach(g=>{
         if(editOwn&&editOwn.kind==='good'&&String(editOwn.id)===String(g.ts)){ html+=ownEditPanel('good',g); return; }
-        html+=`<div class="deed on own" data-owngood="${g.ts}"><span class="mark"></span>
+        html+=`<div class="deedrow"><div class="deed on own" data-owngood="${g.ts}"><span class="mark"></span>
           <span class="lbl">${esc(g.t)}<em class="ny" data-editny="${g.ts}">${g.ny?esc(g.ny):'<span class="ny-empty">ضيفي نية</span>'}</em>${g.mq?`<em class="purpose"><b>بيحفظ:</b> ${maqName(g.mq)}</em>`:''}</span>
           <button class="pencil" data-editgood="${g.ts}" aria-label="تعديل">✎</button>
-          <button class="del" data-delgood="${g.ts}" aria-label="مسح">✕</button></div>`;
+          <button class="del" data-delgood="${g.ts}" aria-label="مسح">✕</button></div>
+          <button class="linkbtn" data-open="own-${g.ts}" aria-label="برامج ${esc(g.t)}"><b>↗</b><span>برامج</span></button></div>`;
       });
     }
     html+= addOpen==='good' ? ownAddPanel('good')
@@ -2227,7 +2228,14 @@ function openStations(){ editStations=false; $('#btnEditStations').textContent='
 /* one reusable list per button: each has programs, one opens directly, long-press shows the list */
 const QURAN_LINK='https://yasserhelal2018-design.github.io/satr/satr-reader-single.html';
 const SLOT_SEED={quran:[{id:'q-reader',name:'قارئ السطر',url:QURAN_LINK}]};
-const SLOT_NAME={quran:'القرآن',dhikr:'الأذكار'};
+function slotTitle(k){
+  if(String(k).indexOf('own-')===0){
+    const ts=String(k).slice(4); const rec=todayRec();
+    const d=(rec.good||[]).find(x=>String(x.ts)===ts);
+    return d?d.t:'';
+  }
+  const g=GOOD.find(x=>x.k===k); return g?g.t:'';
+}
 function normUrl(v){
   let u=(v||'').trim();
   if(!u) return '';
@@ -2238,21 +2246,28 @@ function slots(){
   if(!state.links) state.links={};
   if(!state.links.slots) state.links.slots={};
   const sl=state.links.slots;
-  ['dhikr','quran'].forEach(k=>{ if(!Array.isArray(sl[k])) sl[k]=[]; });
-  /* carry anything saved by the earlier single-list builds */
+  /* carry anything saved by the earlier builds: one dhikr list now lives on the «سبّحت» card */
+  if(!Array.isArray(sl.tasbih)) sl.tasbih=[];
   if(state.links.programs&&state.links.programs.length){
-    sl.dhikr=sl.dhikr.concat(state.links.programs);
+    sl.tasbih=sl.tasbih.concat(state.links.programs);
     state.links.programs=[];
   }
-  if(state.links.dhikr&&!sl.dhikr.length){
-    sl.dhikr.push({id:'p-old',name:'الأذكار',url:state.links.dhikr});
+  if(Array.isArray(sl.dhikr)&&sl.dhikr.length){
+    sl.tasbih=sl.tasbih.concat(sl.dhikr); sl.dhikr=[];
   }
-  /* the quran button always starts with her reader in it */
-  if(!sl.quran.length) sl.quran=SLOT_SEED.quran.map(x=>Object.assign({},x));
+  if(state.links.dhikr&&!sl.tasbih.length){
+    sl.tasbih.push({id:'p-old',name:'الأذكار',url:state.links.dhikr});
+  }
+  /* the quran button starts with her reader in it, once */
+  if(!state.links.seeded){
+    if(!sl.quran||!sl.quran.length) sl.quran=SLOT_SEED.quran.map(x=>Object.assign({},x));
+    state.links.seeded=true;
+  }
+  if(!sl.quran) sl.quran=[];
   return sl;
 }
 function slotList(k){ return slots()[k]||[]; }
-let curSlot='dhikr';
+let curSlot='quran';
 let editingProg=null;
 function openSlot(k){
   const list=slotList(k);
@@ -2260,10 +2275,10 @@ function openSlot(k){
   openProgramsSheet(k);
 }
 function openProgramsSheet(k){
-  curSlot=k||'dhikr'; editingProg=null;
+  curSlot=k||'quran'; editingProg=null;
   const n=$('#progName'), u=$('#progUrl');
   if(n) n.value=''; if(u) u.value='';
-  const t=$('#progSlot'); if(t) t.textContent=SLOT_NAME[curSlot]?'· '+SLOT_NAME[curSlot]:'';
+  const t=$('#progSlot'); if(t) t.textContent=slotTitle(curSlot)?'· '+slotTitle(curSlot):'';
   renderPrograms();
   openSheet('sheetPrograms');
 }
@@ -2301,7 +2316,9 @@ function saveProgram(){
   const name=((nameEl&&nameEl.value)||'').trim();
   const url=normUrl(urlEl&&urlEl.value);
   if(!url){ toast('حطي اللينك الأول'); return; }
-  slots()[curSlot].push({id:'p'+Date.now()+Math.floor(Math.random()*99),name:name||'برنامج',url});
+  const sl=slots();
+  if(!sl[curSlot]) sl[curSlot]=[];
+  sl[curSlot].push({id:'p'+Date.now()+Math.floor(Math.random()*99),name:name||'برنامج',url});
   save();
   if(nameEl) nameEl.value=''; if(urlEl) urlEl.value='';
   renderPrograms();
