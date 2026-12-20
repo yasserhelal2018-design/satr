@@ -94,7 +94,7 @@ body{
 @keyframes breathe{0%,100%{opacity:.55}50%{opacity:.95}}
 .coinpop{animation:coinpop .55s cubic-bezier(.2,.9,.25,1) both}
 .dhikr-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
-.dhkr{position:absolute;transform:translate(-50%,0);width:max-content;max-width:62%;
+.dhkr{position:absolute;transform:translate(-50%,0);width:max-content;max-width:62%;will-change:transform,opacity;
   font-family:'Amiri',serif;font-size:13px;line-height:1.7;text-align:center;
   color:#f8e7c6;padding:2px 14px;border-radius:10px;
   background:radial-gradient(ellipse at center,rgba(4,6,10,.66) 0%,rgba(4,6,10,.42) 48%,rgba(4,6,10,0) 76%);
@@ -104,9 +104,9 @@ body{
   background:rgba(4,7,12,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
   text-shadow:0 1px 2px rgba(0,0,0,.85)}
 @keyframes rise{
-  0%{opacity:0;transform:translate(-50%,7px)}
-  12%{opacity:1}
-  70%{opacity:1}
+  0%{opacity:0;transform:translate(-50%,4px)}
+  5%{opacity:1}
+  78%{opacity:1}
   100%{opacity:0;transform:translate(-50%,var(--rise,-70px))}
 }
 @keyframes coinpop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
@@ -285,7 +285,7 @@ body{
   background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);color:var(--muted)}
 .tab.on{color:#241a0a;background:linear-gradient(180deg,#f4e0b4,#d8ae66);border-color:transparent;font-weight:600}
 .hint{font-family:var(--ui);font-size:11.5px;line-height:1.85;color:var(--muted2);margin:0 0 10px;min-height:2.6em}
-.sheet-body{overflow-y:auto;padding:0 14px 6px;flex:1;-webkit-overflow-scrolling:touch}
+.sheet-body{overflow-y:auto;padding:0 14px 6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
 .sheet-ft{padding:10px 16px calc(16px + var(--sab, env(safe-area-inset-bottom, 0px)));border-top:1px solid rgba(255,255,255,.05)}
 .grp{font-family:var(--ui);font-size:10.5px;letter-spacing:.12em;color:var(--muted2);margin:14px 6px 7px}
 .deed{width:100%;display:flex;align-items:center;gap:11px;padding:11px 13px;margin-bottom:6px;border-radius:13px;
@@ -321,7 +321,7 @@ body{
 .hdr2 h2{font-family:'Amiri',serif;font-weight:700;font-size:21px;margin:0;flex:1}
 .back{font-family:var(--ui);font-size:12.5px;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 2px}
 .privacy{font-family:var(--ui);font-size:11.5px;line-height:1.9;color:var(--muted2);margin:10px 18px 4px}
-.ppl-body{flex:1;overflow-y:auto;padding:12px 16px 8px}
+.ppl-body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 8px}
 .pcard{padding:15px 15px 13px;margin-bottom:11px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
 .pn{font-family:'Amiri',serif;font-size:20px;color:var(--ivory);margin-bottom:3px}
 .pw{font-family:var(--ui);font-size:11.5px;color:var(--muted2);line-height:1.7;margin-bottom:12px}
@@ -1104,7 +1104,10 @@ const AYAT_KURSI="اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ا�
     const ua=navigator.userAgent||'';
     const sh=(window.screen&&window.screen.height)||0;
     const full=sh>0&&window.innerHeight>=sh-6;
-    if(!sab&&/Android/i.test(ua)&&full) sab=48;
+    const touch=(navigator.maxTouchPoints||0)>0||/Android|iPhone|iPad|Mobile/i.test(ua);
+    /* never let the bottom row sit under a phone's own bar: keep a floor on touch screens */
+    if(touch) sab=Math.max(sab,44);
+    if(/Android/i.test(ua)&&full&&sab<48) sab=48;
     document.documentElement.style.setProperty('--sab', sab+'px');
   }catch(e){}
 })();
@@ -2638,7 +2641,7 @@ $('#btnNiyyah').addEventListener('click',()=>{
   $('#btnNiyyah').textContent=editingNiyyah?'خلصت التعديل':'تعديل النوايا';
   renderDeeds();
 });
-$('#btnCloseDeeds').addEventListener('click',()=>{ closeSheet('sheetDeeds'); renderPath(); maybeWhoHint(); });
+$('#btnCloseDeeds').addEventListener('click',()=>{ addOpen=null; editOwn=null; editingNiyyah=false; const nb=$('#btnNiyyah'); if(nb) nb.textContent='تعديل النوايا'; closeSheet('sheetDeeds'); renderDeeds(); renderPath(); maybeWhoHint(); });
 $('#btnEnd').addEventListener('click',openReckoning);
 $('#btnStations').addEventListener('click',openStations);
 $('#btnCloseStations').addEventListener('click',()=>{ closeSheet('sheetStations'); renderPath(); });
@@ -2915,8 +2918,8 @@ const DHIKR_ITEMS=[
  {t:'أستغفر الله'},
  {t:'اللهم صل وسلم وبارك على نبينا محمد'},
  {t:'الله الله ربي لا أشرك به شيئا'},
- {t:'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار'},
- {t:'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين'}
+ {t:'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار',long:true},
+ {t:'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين',long:true}
 ];
 let dhikrIdx=0, dhikrTimer=null;
 /* the order she gave, from the top, again and again */
@@ -2937,7 +2940,7 @@ function dhikrSpawn(){
   d.style.left=Math.round(wr.left+wr.width/2-sr.left)+'px';
   const anchor=Math.round(sr.bottom-wr.top+6);
   d.style.bottom=anchor+'px';
-  const dur=item.long?11000:5200;
+  const dur=item.long?9000:3800;
   const want=item.long?-44:-70;
   d.style.setProperty('--dur',dur+'ms');
   d.style.setProperty('--rise',want+'px');
@@ -2962,9 +2965,9 @@ function dhikrTick(){
   dhikrTimer=null;
   const path=$('#scr-path');
   const active=!!(path&&path.classList.contains('on')&&!document.hidden&&!anySheet());
-  let wait=1600, dur=0;
+  let wait=900, dur=0;
   if(active) dur=dhikrSpawn();
-  if(dur) wait=Math.max(1200,dur-900);
+  if(dur) wait=dur>6000?Math.max(1400,dur-4300):Math.max(700,dur-2000);
   dhikrTimer=setTimeout(dhikrTick,wait);
 }
 function startDhikr(){ if(dhikrTimer) return; dhikrTick(); }
