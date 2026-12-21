@@ -98,6 +98,11 @@ html[data-theme="light"] .debt .dnote,html[data-theme="light"] .ddue.far{color:#
 html[data-theme="light"] .linkbtn{background:rgba(216,174,102,.18);border-color:rgba(138,98,36,.3);color:#7a5a22}
 html[data-theme="light"] .wtext{background:#fffdf8;border-color:rgba(138,98,36,.22);color:#2b2417}
 html[data-theme="light"] .wmic{background:rgba(216,174,102,.2);border-color:rgba(138,98,36,.32);color:#7a5a22}
+html[data-theme="light"] .micwarn{color:#6d6350;background:rgba(169,125,51,.07);border-color:rgba(138,98,36,.2)}
+html[data-theme="light"] .micask{background:rgba(169,125,51,.08);border-color:rgba(138,98,36,.28)}
+html[data-theme="light"] .micask p{color:#4a4232}
+html[data-theme="light"] .micask-row button{background:rgba(169,125,51,.12);border-color:rgba(138,98,36,.3);color:#7a5a22}
+html[data-theme="light"] .micask-row .no{background:transparent;border-color:rgba(43,36,23,.18);color:#6d6350}
 html[data-theme="light"] .wdel{color:#6d6350;border-color:rgba(138,98,36,.2)}
 html[data-theme="light"] .prow{background:rgba(255,255,255,.7);border-color:rgba(138,98,36,.16)}
 html[data-theme="light"] .prow .pn{color:#2b2417}
@@ -308,6 +313,17 @@ html[data-theme="light"] .brand{background-image:linear-gradient(180deg,#c9a359 
   border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:10px 12px;cursor:pointer}
 .wempty{font-family:var(--ui);font-size:12.5px;line-height:1.95;color:var(--muted2);text-align:center;padding:26px 10px}
 .wnote{font-family:var(--ui);font-size:10.5px;line-height:1.85;color:var(--muted2);margin:2px 2px 14px}
+.micwarn{font-family:var(--ui);font-size:10.5px;line-height:1.9;color:var(--muted2);
+  background:rgba(216,174,102,.07);border:1px solid rgba(216,174,102,.18);border-radius:12px;
+  padding:9px 11px;margin:0 2px 12px}
+.micask{margin-top:9px;padding:11px 12px;border-radius:13px;background:rgba(216,174,102,.10);
+  border:1px solid rgba(216,174,102,.34)}
+.micask p{font-family:var(--ui);font-size:11.5px;line-height:1.9;color:var(--ivory2);margin:0 0 9px}
+.micask-row{display:flex;gap:8px}
+.micask-row button{flex:1;font-family:var(--ui);font-size:12px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  border:1px solid rgba(216,174,102,.34);background:rgba(216,174,102,.14);color:var(--gold2)}
+.micask-row .no{background:transparent;border-color:rgba(255,255,255,.16);color:var(--muted2)}
+.est{font-style:normal;font-size:9.5px;opacity:.62;margin-right:5px;font-family:var(--ui)}
 .prow{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.045);
   border:1px solid rgba(216,174,102,.16);margin-bottom:8px}
 .prow .pn{flex:1;min-width:0;font-family:var(--ui);font-size:13px;color:var(--ivory)}
@@ -631,7 +647,7 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
     <p class="ayah">اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ</p>
     <p class="ayah-ref">سورة الفاتحة · ٦</p>
     <button class="btn btn-primary" id="btnStart">افتحي طريق النهارده</button>
-    <p class="micro">كل حاجة بتتسجل على تليفونك بس.<br>مفيش حساب، ومفيش نت، ومفيش حاجة بتطلع من الجهاز.</p>
+    <p class="micro">كل حاجة بتتسجل على تليفونك بس. مفيش حساب، ومفيش نت.<br>الاستثناء الوحيد هو المايك: المتصفح ممكن يبعت الصوت لجوجل عشان يحوّله كلام، والكتابة موجودة دايمًا.</p>
   </section>
 
   <section class="screen" id="scr-path">
@@ -691,7 +707,7 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
       <button class="back" id="btnBackWill">→ رجوع</button>
       <h2>وصيتي</h2>
     </div>
-    <p class="privacy">الكلام ده بيتحفظ على تليفونك بس. مفيش حاجة بتطلع منه، ومحدش بيشوفه غيرك.</p>
+    <p class="privacy">الكلام ده بيتحفظ على تليفونك بس، ومحدش بيشوفه غيرك. استثناء واحد: لو دوستي على المايك، المتصفح ممكن يبعت الصوت لجوجل عشان يحوّله كلام — عشان كده الكتابة موجودة في نفس الخانة.</p>
     <div class="ppl-body" id="willList"></div>
     <div class="pfoot"><button class="btn btn-primary" id="btnAddPara">+ ضيفي فقرة</button></div>
   </section>
@@ -732,8 +748,8 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
           <span class="mk">التاريخ</span>
           <input class="mhave" id="zDate" type="date">
         </div>
-        <div class="mline"><span class="mk">زكاتها</span><b class="mv" id="zakatAmt">—</b></div>
-        <div class="mline"><span class="mk">معادها</span><b class="mv" id="zDue">—</b></div>
+        <div class="mline"><span class="mk">لو استحقت (٢٫٥٪)</span><b class="mv" id="zakatAmt">—</b></div>
+        <div class="mline"><span class="mk">الحول تقريبًا</span><b class="mv" id="zDue">—</b></div>
         <div class="zhint" id="zHint"></div>
 
         <div class="msub">الذهب</div>
@@ -746,7 +762,7 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
           <input class="mhave" id="gPrice" inputmode="decimal" placeholder="السعر" autocomplete="off">
         </div>
         <div class="mline"><span class="mk">القيمة</span><b class="mv" id="gValue">—</b></div>
-        <div class="mline"><span class="mk">الزكاة</span><b class="mv" id="gZakat">—</b></div>
+        <div class="mline"><span class="mk">لو استحقت (٢٫٥٪)</span><b class="mv" id="gZakat">—</b></div>
         <div class="zhint" id="gHint"></div>
 
         <div class="msub">الأسهم</div>
@@ -759,10 +775,10 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
           <input class="mhave" id="sPrice" inputmode="decimal" placeholder="السعر" autocomplete="off">
         </div>
         <div class="mline"><span class="mk">القيمة</span><b class="mv" id="sValue">—</b></div>
-        <div class="mline"><span class="mk">الزكاة</span><b class="mv" id="sZakat">—</b></div>
+        <div class="mline"><span class="mk">لو استحقت (٢٫٥٪)</span><b class="mv" id="sZakat">—</b></div>
         <div class="zhint" id="sHint"></div>
 
-        <p class="mnote">التاريخ هو اليوم اللي المبلغ وصل فيه النصاب، وهو بداية الحول. الزكاة ربع العشر (٢٫٥ في المية). نصاب الذهب ٨٥ جرام، والنصاب وحَوَلان الحول شرطين، والنصاب بيتغير. سعر الجرام وسعر السهم انتي اللي بتكتبيهم، وبيتغيروا كل يوم، فحدّثيهم قبل ما تحسبي. الأسهم اللي للتجارة بتتقيّم بسعر السوق. الرقم هنا حساب مش فتوى، فاسألي أهل العلم في وقتها.</p>
+        <p class="mnote">الأرقام اللي فوق تقديرية للتوضيح، مش زكاة واجبة ولا فتوى. التاريخ هو اليوم اللي المبلغ وصل فيه النصاب، وهو بداية الحول، والحول اللي بيطلع فوق تقريبي على التقويم الهجري وبيفترض إن التاريخ اللي كتبتيه بداية حول صحيحة. الزكاة ربع العشر (٢٫٥ في المية). نصاب الذهب ٨٥ جرام، والنصاب وحَوَلان الحول شرطين، والنصاب بيتغير. سعر الجرام وسعر السهم انتي اللي بتكتبيهم، وبيتغيروا كل يوم، فحدّثيهم قبل ما تحسبي. الأسهم اللي للتجارة بتتقيّم بسعر السوق. الرقم هنا حساب مش فتوى، فاسألي أهل العلم في وقتها.</p>
       </div>
 
       <div class="mcard">
@@ -3010,7 +3026,7 @@ function fillMoney(){
       else b.textContent='عليّا أكتر بـ '+dig(fmtMoney(-diff));
     }
   }
-  if(z) z.textContent=have>0?dig(fmtMoney(have*0.025)):'—';
+  if(z) z.innerHTML=have>0?(dig(fmtMoney(have*0.025))+'<i class="est">تقديري</i>'):'—';
   let dueTxt='—', hint='';
   const raw=(state.money&&state.money.date)||'';
   if(raw){
@@ -3023,12 +3039,12 @@ function fillMoney(){
         const t=new Date(); t.setHours(0,0,0,0);
         const days=Math.round((due-t)/86400000);
         const g=`${dig(due.getDate())} ${MONTHS[due.getMonth()]} ${dig(due.getFullYear())}`;
-        hint = g+' · '+(days>0?`فاضل ${dig(days)} يوم`:days===0?'النهارده':`فات ${dig(-days)} يوم`);
+        hint = g+' · '+(days>0?`فاضل ${dig(days)} يوم`:days===0?'النهارده':`فات ${dig(-days)} يوم`)+' · ده حول تقريبي، وبيفترض إن التاريخ اللي كتبتيه بداية حول صحيحة.';
       }
     }
   }
   if(zdue) zdue.textContent=dueTxt;
-  if(zhint) zhint.textContent=hint;
+  if(zhint) zhint.textContent=hint||(have>0?'تقديري ٢٫٥٪، مش زكاة واجبة. الشروط اللي لازم تتأكد الأول: المبلغ يوصل النصاب، ويعدّي عليه حول كامل، ومفيش دين بيخصمه.':'');
 
   /* gold: she types weight and the gram price; the app only multiplies */
   const g=(state.money&&state.money.gold)||{};
@@ -3039,9 +3055,9 @@ function fillMoney(){
   if(gv) gv.textContent=value>0?dig(fmtMoney(value)):'—';
   let gzTxt='—', ghTxt='';
   if(wNum>0&&wNum<NISAB_GOLD) { gzTxt='مفيش زكاة'; ghTxt=`الوزن أقل من النصاب (٨٥ جرام)، فمفيش زكاة على الدهب ده.`; }
-  else if(value>0){ gzTxt=dig(fmtMoney(value*0.025)); ghTxt='٨٥ جرام هو النصاب.'; }
+  else if(value>0){ gzTxt=dig(fmtMoney(value*0.025))+'<i class="est">تقديري</i>'; ghTxt='تقديري ٢٫٥٪ من قيمة الدهب. النصاب والحول شرطين، والقيمة على السعر اللي انتي كتبتيه.'; }
   else if(wNum>=NISAB_GOLD) ghTxt='اكتبي سعر الجرام عشان تتحسب القيمة.';
-  if(gz) gz.textContent=gzTxt;
+  if(gz) gz.innerHTML=gzTxt;
   if(gh) gh.textContent=ghTxt;
 
   /* shares: her own count and her own price */
@@ -3051,8 +3067,8 @@ function fillMoney(){
   const cNum=numOf(shs.count), spNum=numOf(shs.price);
   const sVal=(cNum>0&&spNum>0)?cNum*spNum:0;
   if(sv) sv.textContent=sVal>0?dig(fmtMoney(sVal)):'—';
-  if(sz) sz.textContent=sVal>0?dig(fmtMoney(sVal*0.025)):'—';
-  if(sh) sh.textContent=(cNum>0&&!spNum)?'اكتبي سعر السهم عشان تتحسب القيمة.':'';
+  if(sz) sz.innerHTML=sVal>0?(dig(fmtMoney(sVal*0.025))+'<i class="est">تقديري</i>'):'—';
+  if(sh) sh.textContent=(cNum>0&&!spNum)?'اكتبي سعر السهم عشان تتحسب القيمة.':(sVal>0?'تقديري ٢٫٥٪ لو الأسهم للتجارة وحال عليها الحول، والسعر اللي كتبتيه هو المعتمد.':'');
   return value+sVal;
 }
 
@@ -3177,11 +3193,12 @@ function willList(){ if(!Array.isArray(state.will)) state.will=[]; return state.
 function renderWill(){
   const box=$('#willList'); if(!box) return;
   const list=willList();
+  const micWarn=`<p class="micwarn">المايك في المتصفح مش مضمون: كروم ممكن يبعت الصوت لجوجل عشان يحوّله كلام، فالصوت مش مضمون إنه يفضل على التليفون. الكتابة في نفس الخانة شغالة دايمًا.</p>`;
   if(!list.length){
-    box.innerHTML=`<div class="wempty">لسه مفيش كلام مكتوب.<br>ابدأي بفقرة صغيرة: حاجة تسيبيها لحد، أو كلمة تحبي حد يفتكرها، أو حق ترجعيه لصاحبه.</div>`;
+    box.innerHTML=micWarn+`<div class="wempty">لسه مفيش كلام مكتوب.<br>ابدأي بفقرة صغيرة: حاجة تسيبيها لحد، أو كلمة تحبي حد يفتكرها، أو حق ترجعيه لصاحبه.</div>`;
     return;
   }
-  box.innerHTML=list.map((p,i)=>`
+  box.innerHTML=micWarn+list.map((p,i)=>`
     <div class="wcard">
       <div class="wnum">فقرة ${dig(i+1)}</div>
       <textarea class="wtext" data-id="${p.id}" placeholder="اكتبي هنا… أو دوسي على المايك واتكلمي">${esc(p.text||'')}</textarea>
@@ -3214,6 +3231,32 @@ function toggleMic(id,btn){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ toast('الكتابة بالصوت مش متاحة في المتصفح ده. استخدمي المايك اللي على الكيبورد.'); return; }
   if(rec&&recId===id){ stopMic(); return; }
+  if(!state.micOk){ askMic(id,btn); return; }
+  startMic(id,btn);
+}
+/* first time: say plainly that the sound may go to the browser's service,
+   and leave the keyboard right there as the other way */
+function askMic(id,btn){
+  const card=btn&&btn.closest?btn.closest('.wcard'):null;
+  if(!card){ state.micOk=true; save(); startMic(id,btn); return; }
+  const old=card.querySelector('.micask');
+  if(old){ old.remove(); return; }
+  const ask=document.createElement('div');
+  ask.className='micask';
+  ask.innerHTML=`<p>قبل ما نتكلم: المايك في كروم ممكن يبعت الصوت لجوجل عشان يحوّله كلام، يعني الصوت مش مضمون إنه يفضل على التليفون. لو مش مرتاحة، اكتبي بإيدك — الكتابة في نفس الخانة اللي فوق.</p>
+    <div class="micask-row"><button type="button" class="ok">تمام، هتكلم</button><button type="button" class="no">هكتب بإيدك</button></div>`;
+  card.appendChild(ask);
+  ask.querySelector('.ok').addEventListener('click',()=>{
+    state.micOk=true; save(); ask.remove(); startMic(id,btn);
+  });
+  ask.querySelector('.no').addEventListener('click',()=>{
+    ask.remove();
+    const ta=card.querySelector('.wtext'); if(ta) ta.focus();
+  });
+}
+function startMic(id,btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ toast('الكتابة بالصوت مش متاحة في المتصفح ده.'); return; }
   stopMic();
   try{
     rec=new SR(); rec.lang='ar-EG'; rec.continuous=true; rec.interimResults=true;
