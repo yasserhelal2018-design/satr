@@ -35,6 +35,85 @@ body{
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:1}
 .screen.on{opacity:1;pointer-events:auto}
 
+
+/* ---------- light theme: warm paper, same gold, same words ---------- */
+html[data-theme="light"]{
+  --bg0:#f7f1e4; --bg1:#f3ead9; --bg2:#ece0cb;
+  --ivory:#2b2417; --ivory2:#5a5140; --muted:#8a7f6a; --muted2:#7d7461;
+  --gold:#a97d33; --gold2:#8a6224; --gold3:#c9a468;
+  --cool:#7b869c; --cool2:#5f6a80;
+  --line:rgba(138,98,36,.22);
+}
+html[data-theme="light"] body{background:#efe6d6}
+html[data-theme="light"] #app{
+  background:radial-gradient(140% 70% at 50% -10%, #fffdf7 0%, #f8f0df 46%, #efe3cd 100%)}
+html[data-theme="light"] .hdr,html[data-theme="light"] .hdr2{color:var(--ivory)}
+html[data-theme="light"] .date.h{color:#7a5a22}
+html[data-theme="light"] .date.g,html[data-theme="light"] .clock,html[data-theme="light"] .left{color:#6d6350}
+html[data-theme="light"] .brand{color:#8a6224}
+html[data-theme="light"] .brand-sub,html[data-theme="light"] .micro{color:#6d6350}
+html[data-theme="light"] .ayah{color:#7d5620}
+html[data-theme="light"] .ayah-ref{color:#8a7f6a}
+html[data-theme="light"] .scene{background:linear-gradient(180deg,#f3ecdd,#eadfca)}
+html[data-theme="light"] #sceneSvg{filter:brightness(1.22) saturate(.86) contrast(.96)}
+html[data-theme="light"] .scene::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,250,238,.34) 0%,rgba(255,250,238,.06) 42%,rgba(255,250,238,.16) 100%);
+  mix-blend-mode:screen}
+html[data-theme="light"] .dhkr{color:#3a2f1c;
+  background:radial-gradient(ellipse at center,rgba(255,252,244,.88) 0%,rgba(255,252,244,.6) 48%,rgba(255,252,244,0) 76%);
+  text-shadow:0 1px 2px rgba(255,255,255,.9)}
+html[data-theme="light"] .dhkr.long{background:rgba(255,252,244,.82);color:#3a2f1c}
+html[data-theme="light"] .ftr{background:linear-gradient(180deg,rgba(247,241,228,.6),#f4ecdc 40%)}
+html[data-theme="light"] .nextline{color:#6d6350}
+html[data-theme="light"] .essbtn{background:rgba(255,255,255,.72);border-color:rgba(138,98,36,.22);color:#5a5140}
+html[data-theme="light"] .essbtn.good{background:rgba(216,174,102,.20);border-color:rgba(138,98,36,.34);color:#7a5a22}
+html[data-theme="light"] .essbtn.bad{background:rgba(120,132,156,.10);border-color:rgba(120,132,156,.28);color:#5f6a80}
+html[data-theme="light"] .segbtn{background:rgba(255,255,255,.78);border-color:rgba(138,98,36,.20);color:#4a4232}
+html[data-theme="light"] .ftr .btn-sec{background:rgba(255,255,255,.86);border-color:rgba(138,98,36,.30);color:#2b2417}
+html[data-theme="light"] .ftr .treasure{background:rgba(216,174,102,.30);border-color:rgba(138,98,36,.46)}
+html[data-theme="light"] .ftr .treasure .cap{color:#5c4118}
+html[data-theme="light"] .ftr .btn-ghost{color:#6d6350}
+html[data-theme="light"] .sheet{background:linear-gradient(180deg,#fdf8ee,#f6eddd 60%);border-top-color:rgba(138,98,36,.26)}
+html[data-theme="light"] .sheet-hd h2,html[data-theme="light"] .hdr2 h2{color:#3a2f1c}
+html[data-theme="light"] .grab{background:rgba(90,80,60,.22)}
+html[data-theme="light"] .field,html[data-theme="light"] .mhave{background:#fffdf8;border-color:rgba(138,98,36,.26);color:#2b2417}
+html[data-theme="light"] .deed{background:rgba(255,255,255,.72);border-color:rgba(138,98,36,.16)}
+html[data-theme="light"] .deed .lbl{color:#2b2417}
+html[data-theme="light"] .deed .ny{color:#6d6350}
+html[data-theme="light"] .deed .purpose{color:#7a7059}
+html[data-theme="light"] .deed.on{background:rgba(216,174,102,.26);border-color:rgba(138,98,36,.4)}
+html[data-theme="light"] .grp{color:#8a6224}
+html[data-theme="light"] .mcard,html[data-theme="light"] .wcard{background:rgba(255,255,255,.66);border-color:rgba(138,98,36,.18)}
+html[data-theme="light"] .msum{background:rgba(216,174,102,.24);border-color:rgba(138,98,36,.34)}
+html[data-theme="light"] .msum .mk{color:#5a5140}
+html[data-theme="light"] .msum .mv{color:#7a5a22}
+html[data-theme="light"] .mhead,html[data-theme="light"] .mcard .zt,html[data-theme="light"] .msub{color:#7a5a22}
+html[data-theme="light"] .mline .mk{color:#5a5140}
+html[data-theme="light"] .mline .mv{color:#7a5a22}
+html[data-theme="light"] .mnote,html[data-theme="light"] .zhint,html[data-theme="light"] .wnote{color:#7d7461}
+html[data-theme="light"] .privacy{color:#6d6350}
+html[data-theme="light"] .debt{background:rgba(255,255,255,.7);border-color:rgba(138,98,36,.16)}
+html[data-theme="light"] .debt .dn{color:#2b2417}
+html[data-theme="light"] .debt .dnote,html[data-theme="light"] .ddue.far{color:#7d7461}
+html[data-theme="light"] .linkbtn{background:rgba(216,174,102,.18);border-color:rgba(138,98,36,.3);color:#7a5a22}
+html[data-theme="light"] .wtext{background:#fffdf8;border-color:rgba(138,98,36,.22);color:#2b2417}
+html[data-theme="light"] .wmic{background:rgba(216,174,102,.2);border-color:rgba(138,98,36,.32);color:#7a5a22}
+html[data-theme="light"] .wdel{color:#6d6350;border-color:rgba(138,98,36,.2)}
+html[data-theme="light"] .prow{background:rgba(255,255,255,.7);border-color:rgba(138,98,36,.16)}
+html[data-theme="light"] .prow .pn{color:#2b2417}
+html[data-theme="light"] .toast{background:#fffdf7;border-color:rgba(138,98,36,.3);color:#7a5a22}
+html[data-theme="light"] .scrim{background:rgba(60,50,34,.34)}
+html[data-theme="light"] .themebtn{background:rgba(255,255,255,.8);border-color:rgba(138,98,36,.28);color:#7a5a22}
+html[data-theme="light"] .reck h1{background-image:linear-gradient(180deg,#8a6224,#6b4a17)}
+html[data-theme="light"] .brand{background-image:linear-gradient(180deg,#c9a359 8%,#a37c3c 58%,#7d5a22 100%)}
+
+/* the switch itself */
+.themebtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:40;
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(216,174,102,.28);color:var(--gold2);cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.themebtn svg{display:block}
+
 /* ---------- buttons ---------- */
 .btn{font-family:var(--ui);border:0;cursor:pointer;background:none;color:inherit}
 .btn-primary{
@@ -273,6 +352,7 @@ body{
   box-shadow:0 -24px 60px rgba(0,0,0,.6);
   transform:translateY(102%);transition:transform .42s cubic-bezier(.2,.85,.2,1);}
 .sheet.on{transform:none}
+.sheet:not(.on){box-shadow:none}
 .sheet-hd{padding:10px 18px 0}
 .grab{width:38px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);margin:0 auto 14px}
 .sh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -543,6 +623,7 @@ input,textarea,.add-input,.ny-input{-webkit-user-select:text;user-select:text;-w
 </head>
 <body>
 <div id="app">
+  <button class="themebtn" id="btnTheme" aria-label="غيّري ألوان الشاشة"><span id="themeIcon"></span></button>
 
   <section class="screen on" id="scr-intro">
     <h1 class="brand">يومك يومك</h1>
@@ -1116,7 +1197,7 @@ const AYAT_KURSI="اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ا�
   }catch(e){}
 })();
 const KEY='sirat.v1';
-const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''},links:{dhikr:'',programs:[],slots:{dhikr:[],quran:[]}},will:[]});
+const blank=()=>({v:1,people:[],debts:[],stations:[],days:{},niyyah:{},seen:false,who:'f',whoHinted:0,addHinted:0,prayers:{},zakat:{},money:{have:''},links:{dhikr:'',programs:[],slots:{dhikr:[],quran:[]}},will:[],theme:'light'});
 let state=blank();
 try{ const raw=localStorage.getItem(KEY); if(raw){ const p=JSON.parse(raw); if(p&&p.v===1) state=Object.assign(blank(),p); } }catch(e){}
 if(!state.stations||!state.stations.length){ state.stations=DEFAULT_STATIONS.map(x=>({id:uid(),t:x.t,when:x.when||'أي وقت',d:x.d||'',done:{}})); }
@@ -1128,6 +1209,104 @@ if(!state.links) state.links={dhikr:'',programs:[]};
 if(!state.links.programs) state.links.programs=[];
 if(!state.links.slots) state.links.slots={dhikr:[],quran:[]};
 if(!Array.isArray(state.will)) state.will=[];
+if(state.theme!=='light'&&state.theme!=='dark') state.theme='light';
+/* colours: dark by default, light when she picks it; kept on her phone like the rest */
+function themeIconSVG(t){
+  return t==='light'
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.7 14.6a8.6 8.6 0 0 1-11.3-11A8.7 8.7 0 1 0 20.7 14.6z"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>';
+}
+
+/* ---------- the scene in daylight: same drawing, different colours ---------- */
+function hexToHsl(hex){
+  let h=hex.replace('#','');
+  if(h.length===3) h=h.split('').map(c=>c+c).join('');
+  const r=parseInt(h.slice(0,2),16)/255, g=parseInt(h.slice(2,4),16)/255, b=parseInt(h.slice(4,6),16)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), l=(max+min)/2;
+  let s=0, hue=0;
+  if(max!==min){
+    const d=max-min;
+    s=l>0.5? d/(2-max-min) : d/(max+min);
+    if(max===r) hue=((g-b)/d+(g<b?6:0));
+    else if(max===g) hue=(b-r)/d+2;
+    else hue=(r-g)/d+4;
+    hue*=60;
+  }
+  return {h:hue,s:s,l:l};
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360; s=Math.max(0,Math.min(1,s)); l=Math.max(0,Math.min(1,l));
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  const to=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+to(r)+to(g)+to(b);
+}
+function daylight(hex){
+  if(!/^#[0-9a-fA-F]{3,6}$/.test(hex)) return hex;
+  const {h,s,l}=hexToHsl(hex);
+  if(s<0.10){                                  /* blacks, greys, whites */
+    if(l<0.28) return hslToHex(32,0.14,0.40);  /* shadows become warm grey */
+    if(l>0.92) return hex;
+    return hslToHex(34,0.08,Math.min(0.72,l*0.5+0.30));
+  }
+  if(h>=175&&h<=270) return hslToHex(198,Math.min(0.46,s*0.70),Math.min(0.90,0.58+l*0.40));  /* sky and water */
+  if(h<26||h>=338)   return hslToHex(19,Math.min(0.92,s*1.05),Math.min(0.74,0.24+l*0.56));   /* fire and reds */
+  if(h>=26&&h<70)    return hslToHex(h,s*0.88,Math.min(0.88,0.40+l*0.55));                   /* golds, sand */
+  if(h>=70&&h<175)   return hslToHex(h,s*0.86,Math.min(0.74,0.30+l*0.48));                   /* greens */
+  if(h>=270&&h<338)  return hslToHex(266,Math.min(0.30,s*0.45),Math.min(0.92,0.76+l*0.20));  /* dusk purples become pale dawn */
+  return hex;
+}
+function applySceneTheme(){
+  const svg=document.getElementById('sceneSvg');
+  if(!svg) return;
+  const light=(state.theme==='light');
+  const attrs=['fill','stroke','stop-color'];
+  const all=svg.querySelectorAll('*');
+  for(let i=0;i<all.length;i++){
+    const el=all[i];
+    /* words on the road and on the two sides must read in daylight too */
+    if(el.tagName==='text'){
+      if(light){
+        if(!el.hasAttribute('data-o-fill')) el.setAttribute('data-o-fill',el.getAttribute('fill')||'');
+        el.setAttribute('fill','#3a2a10');
+        el.style.fill='#3a2a10';
+        continue;
+      }
+      el.style.fill='';
+    }
+    /* the stars of the night sky fade out by day */
+    if(light&&el.tagName==='circle'){
+      const r=parseFloat(el.getAttribute('r')||'0');
+      const f=(el.getAttribute('fill')||'').toLowerCase();
+      if(r<=2.6&&(f==='#ffffff'||f==='#fff'||f==='#eaffff'||f==='#d7fdff'||f==='#fff8e6')){
+        if(!el.hasAttribute('data-o-op')) el.setAttribute('data-o-op',el.getAttribute('opacity')||'1');
+        el.setAttribute('opacity','0');
+      }
+      continue;
+    }
+    for(let a=0;a<attrs.length;a++){
+      const name=attrs[a];
+      const cur=el.getAttribute(name);
+      if(!cur||cur==='none'||cur==='transparent'||cur.indexOf('url(')===0) continue;
+      const store='data-o-'+name;
+      if(!el.hasAttribute(store)) el.setAttribute(store,cur);
+      const orig=el.getAttribute(store);
+      el.setAttribute(name, light?daylight(orig):orig);
+    }
+  }
+}
+
+function applyTheme(t){
+  t=(t==='light')?'light':'dark';
+  state.theme=t;
+  document.documentElement.setAttribute('data-theme',t);
+  const ic=document.getElementById('themeIcon');
+  if(ic) ic.innerHTML=themeIconSVG(t);
+  if(typeof applySceneTheme==='function') applySceneTheme();
+}
+applyTheme(state.theme);
 if(state.links.dhikr&&!state.links.programs.length){
   state.links.programs.push({id:'p'+Date.now(),name:'الأذكار',url:state.links.dhikr});
 }
@@ -1820,6 +1999,7 @@ function renderScene(){
   svg.appendChild(txt('الحساب',cx,gateY+17,9.5,'#ffd9a0',.62,'.26em','url(#fLbl)'));
   svg.appendChild(txt('النار',W*0.10,gateY+gH*0.60,9.5,'#ffcf9a',.85,'.30em','url(#fLbl)'));
   svg.appendChild(txt('الزمهرير',W*0.90,gateY+gH*0.60,9.5,'#cfeaff',.85,'.30em','url(#fLbl)'));
+  svg.appendChild(txt('الجنة',cx-W*0.30,gTop-8,13,'#fff1cf',1,'.16em','url(#fLbl)'));
 
   /* the walker: a small back on the bridge, no face, always walking */
   const tt=Math.min(0.985,Math.max(0.015,nowFrac()));
@@ -2610,7 +2790,7 @@ function renderClose(){
   $('#closeBody').innerHTML=`
     <div class="kicker">قبل ما تنامي</div>
     <h1>حاجة تفضل معاكي</h1>
-    <p class="sub">مش محتاجة تحسبي حاجة. الحساب عند ربنا.</p>
+    <p class="sub">مش محتاجة تحسبي حاجة. الحساب عند ربنا، وآخر الطريق الجنة.</p>
     <div class="verse"><p>${VERSE}</p><cite>هود ١١٤</cite></div>
     <p class="hadith">${HADITH}<cite>رواه الترمذي</cite></p>
     <p class="hadith">${HADITH2}<cite>رواه الترمذي</cite></p>
@@ -2635,6 +2815,11 @@ $('#btnStart').addEventListener('click',()=>{
 });
 $('#btnDeeds').addEventListener('click',()=>{ openDeedsOn(side); });
 $('#btnWill').addEventListener('click',()=>{ renderWill(); show('scr-will'); });
+$('#btnTheme').addEventListener('click',()=>{
+  const next=(state.theme==='light')?'dark':'light';
+  applyTheme(next); save();
+  toast(next==='light'?'بقى فاتح':'بقى غامق');
+});
 $('#btnBackWill').addEventListener('click',()=>{ stopMic(); show('scr-path'); renderPath(); });
 $('#btnAddPara').addEventListener('click',()=>{
   willList().push({id:'w'+Date.now(),text:''}); save(); renderWill();
@@ -3051,6 +3236,10 @@ function appendWill(id,text){
   const ta=document.querySelector('.wtext[data-id="'+id+'"]');
   if(ta){ ta.value=p.text; ta.scrollTop=ta.scrollHeight; }
 }
+
+/* every redraw of the scene keeps the colours of the chosen theme */
+const _renderScene=renderScene;
+renderScene=function(){ _renderScene(); applySceneTheme(); };
 
 /* boot */
 renderPeople(); renderDebts();
