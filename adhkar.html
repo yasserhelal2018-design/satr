@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ea">
+<title>أذكاري</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5132'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23e8d8a8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e8d8a8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f7f3ea; --card:#fffdf8; --ink:#1d2b23; --muted:#6d7b71;
+    --green:#0f5132; --green2:#14654a; --gold:#a9822f; --line:#e6dfd0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    font-size:17px; overflow:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{padding:calc(10px + env(safe-area-inset-top)) 16px 0;flex:0 0 auto}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{font-size:19px;margin:0;font-weight:700;color:var(--green)}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .iconbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;
+    padding:6px 10px;font-size:13px;font-family:inherit}
+  .chips{display:flex;gap:8px;margin:10px 0 8px}
+  .chip{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);
+    border-radius:12px;padding:9px 4px;font-size:14px;font-family:inherit}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+  .bar{height:5px;background:#e9e2d2;border-radius:4px;overflow:hidden;margin-bottom:2px}
+  .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .25s}
+
+  /* ---------- main ---------- */
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 4px;
+    display:flex;flex-direction:column}
+  main > .vwrap{margin:auto 0;width:100%}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:22px 18px 16px;box-shadow:0 2px 10px rgba(31,43,35,.05)}
+  .dhikr{
+    font-family:"Noto Naskh Arabic","Traditional Arabic","Amiri",serif;
+    font-size:clamp(21px,5.4vw,32px); line-height:2.05; margin:0;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .dhikr.center{text-align:center}
+  .note{margin:14px 0 0;font-size:14px;color:var(--gold);font-weight:700;text-align:center}
+  details.ref{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+  details.ref summary{font-size:13px;color:var(--muted);cursor:pointer;list-style:none}
+  details.ref summary::-webkit-details-marker{display:none}
+  details.ref summary:before{content:"▸ ";color:var(--gold)}
+  details.ref p{margin:8px 0 0;font-size:13.5px;line-height:1.8;color:#54615a}
+  .pos{text-align:center;font-size:13px;color:var(--muted);margin:12px 0 0}
+
+  /* done screen */
+  .done{text-align:center;padding:26px 10px}
+  .done .tick{font-size:56px;line-height:1;color:var(--green)}
+  .done h2{font-size:22px;margin:14px 0 6px;color:var(--green)}
+  .done p{color:var(--muted);margin:0 0 18px;font-size:15px}
+
+  /* buttons */
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;
+    font-size:19px;font-weight:700;font-family:inherit;color:#fff;background:var(--green)}
+  .btn:active{background:var(--green2)}
+  .btn.ghost{background:#fff;color:var(--green);border:1px solid var(--line)}
+  .btn.small{font-size:16px;padding:13px;border-radius:13px}
+  .footbtn{flex:0 0 auto;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+
+  /* ---------- wird ---------- */
+  .grp{font-size:14px;font-weight:700;color:var(--green);margin:16px 2px 8px}
+  .counter{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 14px 12px;margin-bottom:10px}
+  .counter .txt{font-family:"Noto Naskh Arabic","Traditional Arabic",serif;
+    font-size:22px;line-height:1.8;margin:0 0 10px}
+  .crow{display:flex;align-items:center;gap:10px}
+  .tap{flex:1;background:#eef3ee;border:1px solid var(--line);border-radius:13px;
+    padding:14px;font-family:inherit;font-size:19px;font-weight:700;color:var(--green)}
+  .tap:active{background:#dfeade}
+  .tap.ok{background:#e7f2e9;color:#0b6b3a}
+  .mini{width:44px;height:48px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-size:22px;font-family:inherit;color:var(--muted);line-height:1}
+  .tgt{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;color:var(--muted)}
+  .tgt b{color:var(--ink);font-size:14px}
+  .tgt button{border:1px solid var(--line);background:#fff;border-radius:8px;
+    font-family:inherit;font-size:13px;padding:3px 9px;color:var(--muted)}
+
+  /* ---------- quran ---------- */
+  .qbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .qbox h3{margin:0 0 4px;font-size:16px;color:var(--green)}
+  .qbox .hint{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.7}
+  .qbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;
+    font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .qbox input::placeholder{color:#a9b2ac}
+  .pagebox{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}
+  .pagebox .num{font-size:34px;font-weight:700;color:var(--green);min-width:74px;text-align:center}
+  .pagebox .num small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .pagebox button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;font-size:24px;color:var(--green);font-family:inherit}
+  .stat{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+
+  /* ---------- tabs ---------- */
+  nav{flex:0 0 auto;display:flex;background:#fff;border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;padding:9px 0 11px;font-family:inherit;
+    font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .dot{width:22px;height:22px;border-radius:7px;border:2px solid #cfd6d0;display:block}
+  nav button.on{color:var(--green);font-weight:700}
+  nav button.on .dot{background:var(--green);border-color:var(--green)}
+
+  /* sheet */
+  .sheet{position:fixed;inset:0;background:rgba(20,28,24,.45);display:none;z-index:9}
+  .sheet.on{display:block}
+  .sheet .inner{position:absolute;left:0;right:0;bottom:0;max-height:82%;overflow-y:auto;
+    background:var(--card);border-radius:20px 20px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+  .sheet h2{margin:0 0 10px;font-size:18px;color:var(--green)}
+  .sheet p,.sheet li{font-size:14px;line-height:1.9;color:#4c5851}
+  .sheet .src{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+  .sheet .src b{display:block;color:var(--ink);font-size:15px}
+  .sheet a{color:var(--green);word-break:break-all}
+  .close{position:sticky;bottom:0;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hrow">
+      <div>
+        <h1 id="setName">أذكار الصباح</h1>
+        <div class="sub" id="setWhen"></div>
+      </div>
+      <button class="iconbtn" id="srcBtn">المصدر</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </header>
+
+  <main id="main"></main>
+
+  <div class="footbtn" id="footbtn"></div>
+
+  <nav id="tabs">
+    <button data-tab="adhkar" class="on"><span class="dot"></span>الأذكار</button>
+    <button data-tab="wird"><span class="dot"></span>وردي</button>
+    <button data-tab="quran"><span class="dot"></span>القرآن</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <h2>مصدر النص</h2>
+    <p>كل الأذكار هنا من كتاب <b>«حصن المسلم من أذكار الكتاب والسنة»</b> للشيخ سعيد بن علي بن وهف القحطاني، بالنص كما هو ومن غير تصرف، والتخريج مذكور مع كل ذكر.</p>
+    <div class="src">
+      <b>أذكار الصباح</b>
+      <p>الباب ٢٨ من الكتاب — ٢٥ ذكرًا بعد حذف مقدمة الباب.<br>
+      <a href="https://hisnalmuslem.com/%D8%A3%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD/">hisnalmuslem.com — أذكار الصباح</a></p>
+    </div>
+    <div class="src">
+      <b>أذكار المساء</b>
+      <p>الباب ٢٩ من الكتاب — ٢٣ ذكرًا بعد حذف مقدمة الباب.<br>
+      <a href="https://hisnalmuslem.com/%D8%A3%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%A1/">hisnalmuslem.com — أذكار المساء</a></p>
+    </div>
+    <div class="src">
+      <b>أذكار النوم</b>
+      <p>الباب ٣٠ من الكتاب — ١٥ ذكرًا.<br>
+      <a href="https://hisnalmuslem.com/%D8%A3%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D9%88%D9%85/">hisnalmuslem.com — أذكار النوم</a></p>
+    </div>
+    <div class="src">
+      <b>المقابلة</b>
+      <p>النص اتقابل كلمة بكلمة مع نسخة تانية من نفس الكتاب (واجهة برمجية لموقع hisnmuslim.com، أرقام ٢٧ و٢٨)، والاختلافات كانت في التشكيل وعلامات الترقيم بس، ما عدا موضعين في أذكار النوم كان فيهم سقط في النقل، اتصححوا من نص الحديث: «ورب الأرض» في دعاء مسلم ٤/٢٠٨٤، و«ووجهت وجهي إليك» في دعاء البخاري ومسلم.</p>
+      <p>أعداد التكرار مأخوذة من الكتاب نفسه («ثلاث مرات»، «مائة مرة»...)، ومكتوبة تحت كل ذكر.</p>
+    </div>
+    <button class="btn close" id="closeSheet">تم</button>
+  </div>
+</div>
+
+<script>
+const DATA = {"sets": {"morning": {"key": "morning", "title": "أذكار الصباح", "when": "من الفجر لحد الظهر", "items": [{"id": "m2", "text": "أعوذ بالله من الشيطان الرجيم\n﴿ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ ۝٢٥٥ ﴾", "note": "", "repeat": 1, "ref": "سورة البقرة ، آية 255 من قالها حين يمسي أجير منهم حتى يصبح أخرجه الحاكم 1/ 562وصححه الألباني في صحيح الترغيب والترهيب 1/ 273 وعزاه إلى النسائي والطبراني وقال : وإسناد الطبراني جيد"}, {"id": "m3", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝١ ٱللَّهُ ٱلصَّمَدُ ۝٢ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝٣ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ ۝٤ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "m4", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝١ مِن شَرِّ مَا خَلَقَ ۝٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝٥ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "m5", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝١ مَلِكِ ٱلنَّاسِ ۝٢ إِلَٰهِ ٱلنَّاسِ ۝٣ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝٤ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝٥ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ ۝٦ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "m6", "text": "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، ربِّ أعوذ بك من الكسل وسوء الكبر، ربِّ أعوذ بك من عذابٍ في النار وعذابٍ في القبر", "note": "", "repeat": 1, "ref": "مسلم 4/ 2088"}, {"id": "m7", "text": "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور", "note": "", "repeat": 1, "ref": "الترمذي 5/ 466 وانظر صحيح الترمذي 3/ 142"}, {"id": "m8", "text": "اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت", "note": "", "repeat": 1, "ref": "أقر وأعترف\nمن قالها موقناً بها حين يمسي فمات من ليلته دخل الجنة ، وكذلك إذا أصبح أخرجه البخاري 7/150"}, {"id": "m9", "text": "اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك", "note": "أربع مرات", "repeat": 4, "ref": "من قالها حين يصبح وحين يمسي أربع مرات أعتقه الله من النار . أخرجه أبو داود 4/ 317 والبخاري في الأدب المفرد برقم 1201 والنسائي في عمل اليوم والليلة برقم 9، وابن السني برقم 70 وحسن سماحة الشيخ ابن باز إسناد النسائي وأبي داود في تحفة الأخيار ص 23"}, {"id": "m10", "text": "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر", "note": "", "repeat": 1, "ref": "من قالها حين يصبح فقد أدى شكر يومه ، ومن قالها حين يمسى فقد أدى شكر ليلته . أخرجه أبو داود 4/318 ، والنسائي في عمل اليوم والليلة برقم 7وابن السني برقم 41 وابن حبان (( موارد)) رقم 2361وحسن ابن باز إسناده في تحفة الأخيار ص24"}, {"id": "m11", "text": "اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت", "note": "ثلاث مرات", "repeat": 3, "ref": "أبو داود 4/ 324، وأحمد 5/ 42 والنسائي في عمل اليوم والليلة برقم 22وابن السني برقم 69ال والبخاري في الأدب المفرد وحسن العلامة ابن باز في تحفة الأخيار ص26"}, {"id": "m12", "text": "﴿ حَسۡبِيَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ عَلَيۡهِ تَوَكَّلۡتُۖ وَهُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ ۝١٢٩ ﴾", "note": "سبع مرات", "repeat": 7, "ref": "من قالها حين يصبح ويمسي سبع مرات كفاه الله ما أهمه من أمر الدنيا والآخرة .أخرجه ابن السني برقم 71مرفوعاً وأبو موقوف 4/321،وصحح إسناده شعيب وعبد القادر الأرناؤوط . انظر زاد المعاد 2/ 376"}, {"id": "m13", "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي", "note": "", "repeat": 1, "ref": "أبو داود وابن ماجه وانظر صحيح ابن ماجه 2/332"}, {"id": "m14", "text": "اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم", "note": "", "repeat": 1, "ref": "الترمذي وأبو داود .انظر :صحيح الترمذي3/ 142"}, {"id": "m15", "text": "بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاثاً إذا أصبح وثلاثاً إذا أمسى لم يضره شيء أخرجه أبو داود 4/ 323 والترمذي 5/ 465 وابن ماجه وأحمد . انظر : صحيح ابن ماجه 2/332 وحسن إسناده العلامة ابن باز في تحفة الأخيار ص39"}, {"id": "m16", "text": "رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاثاً حين يصبح وحين يمسي كان حقاً على الله أن يرضيه يوم القيامة . أحمد 4/ 337 والنسائي في عمل اليوم والليلة برقم 4 وابن السني برقم 68 وأبو داود 4/418 والترمذي 5/465 وحسنه ابن باز في تحفة الأخيار ص 39"}, {"id": "m17", "text": "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين", "note": "", "repeat": 1, "ref": "الحاكم وصححه ووافقه الذهبي 1/ 545 وانظر صحيح الترغيب والترهيب 1/273"}, {"id": "m18", "text": "أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده", "note": "", "repeat": 1, "ref": "أبو داود 4/ 322 وحسن إسناده شعيب وعبد القادر الأرناؤوط في تحقيق زاد المعاد 2/ 273"}, {"id": "m19", "text": "أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين", "note": "", "repeat": 1, "ref": "أحمد 3/ 406و 407 وابن السني في عمل اليوم والليلة برقم 34 وانظر : صحيح الجامع 4/ 209"}, {"id": "m20", "text": "سبحان الله وبحمده", "note": "مائة مرة", "repeat": 100, "ref": "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد رواه مسلم4 / 2071"}, {"id": "m21", "text": "لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير", "note": "عشر مرات - أو مرة واحدة عند الكسل", "repeat": 10, "ref": "النسائي في عمل اليوم والليلة برقم 24 وانظر :صحيح الترغيب والترهيب 1/272 ،وتحفة الأخيار لابن باز ص44وانظر فضلها في ص146 ،حديث رقم 255\nأبو داود 4/319 وابن ماجه وأحمد 4/60 وانظر :صحيح الترغيب والترهيب 1/270 ،صحيح أبو داود 3/957 ، وصحيح ابن ماجه 2/331 وزاد المعاد 2/ 377"}, {"id": "m22", "text": "لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير", "note": "مائة مرة إذا أصبح", "repeat": 100, "ref": "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكتب له مائة حسنة ،ومحيت عنه مائة سيئة ، وكانت حرزاً من الشيطان يومه ذلك حتى يمسي ،ولم يأت أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك . البخاري 4/95،ومسلم 4/2071"}, {"id": "m23", "text": "سبحان الله وبحمده عدد خلقهِ ورِضَا نفسِهِ وزِنُة عَرشِهِ ومِداد كلماته", "note": "ثلاث مرات إذا أصبح", "repeat": 3, "ref": "مسلم 4/2090"}, {"id": "m24", "text": "اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً", "note": "إذا أصبح", "repeat": 1, "ref": "أخرجه ابن السني في عمل اليوم والليلة برقم 54وابن ماجه برقم 925وحسن إسناده عبد القادر وشعيب الأرناؤوط في تحقيق زاد المعاد 2/375"}, {"id": "m25", "text": "أستغفر الله وأتوب إليه", "note": "مائة مرة في اليوم", "repeat": 100, "ref": "البخاري مع الفتح 11/ 101 ، ومسلم 4/ 2075"}, {"id": "m26", "text": "اللهم صل وسلم على نبينا محمد", "note": "عشر مرات", "repeat": 10, "ref": "من صلى علي حين يُصبح عشراً ، وحين يُمسي عشراً أدركتهُ شفاعتي يوم القيامة... ,رواه الطبراني بإسنادين أحدهما جيد ، انظر الزائد 10/ 120 وصحيح الترغيب والترهيب 1/273"}]}, "evening": {"key": "evening", "title": "أذكار المساء", "when": "من الظهر لحد ما تنامي", "items": [{"id": "e2", "text": "أعوذ بالله من الشيطان الرجيم\n﴿ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ ۝٢٥٥ ﴾", "note": "", "repeat": 1, "ref": "سورة البقرة ، آية 255 من قالها حين يمسي أجير منهم حتى يصبح أخرجه الحاكم 1/ 562وصححه الألباني في صحيح الترغيب والترهيب 1/ 273 وعزاه إلى النسائي والطبراني وقال : وإسناد الطبراني جيد"}, {"id": "e3", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝١ ٱللَّهُ ٱلصَّمَدُ ۝٢ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝٣ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ ۝٤ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "e4", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝١ مِن شَرِّ مَا خَلَقَ ۝٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝٥ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "e5", "text": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝١ مَلِكِ ٱلنَّاسِ ۝٢ إِلَٰهِ ٱلنَّاسِ ۝٣ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝٤ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝٥ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ ۝٦ ﴾", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء . أبو داود 4/ 322 والترمذي 5/ 567وانظر صحيح الترمذي 3/ 182"}, {"id": "e6", "text": "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ربِّ أعوذ بك من الكسل وسوء الكبر، ربِّ أعوذ بك من عذابٍ في النار وعذابٍ في القبر", "note": "", "repeat": 1, "ref": "مسلم 4/ 2088"}, {"id": "e7", "text": "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير", "note": "", "repeat": 1, "ref": "الترمذي 5/ 466 وانظر صحيح الترمذي 3/ 142"}, {"id": "e8", "text": "اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت", "note": "", "repeat": 1, "ref": "أقر وأعترف\nمن قالها موقناً بها حين يمسي فمات من ليلته دخل الجنة ، وكذلك إذا أصبح أخرجه البخاري 7/150"}, {"id": "e9", "text": "اللهم إني أمسيت أشهدك وأشهد حملة عرشك، وملائكتك وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك", "note": "أربع مرات", "repeat": 4, "ref": "من قالها حين يصبح وحين يمسي أربع مرات أعتقه الله من النار . أخرجه أبو داود 4/ 317 والبخاري في الأدب المفرد برقم 1201 والنسائي في عمل اليوم والليلة برقم 9، وابن السني برقم 70 وحسن سماحة الشيخ ابن باز إسناد النسائي وأبي داود في تحفة الأخيار ص 23"}, {"id": "e10", "text": "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر", "note": "", "repeat": 1, "ref": "من قالها حين يصبح فقد أدى شكر يومه ، ومن قالها حين يمسى فقد أدى شكر ليلته . أخرجه أبو داود 4/318 ، والنسائي في عمل اليوم والليلة برقم 7وابن السني برقم 41 وابن حبان (( موارد)) رقم 2361وحسن ابن باز إسناده في تحفة الأخيار ص24"}, {"id": "e11", "text": "اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت", "note": "ثلاث مرات", "repeat": 3, "ref": "أبو داود 4/ 324، وأحمد 5/ 42 والنسائي في عمل اليوم والليلة برقم 22وابن السني برقم 69ال والبخاري في الأدب المفرد وحسن العلامة ابن باز في تحفة الأخيار ص26"}, {"id": "e12", "text": "﴿ حَسۡبِيَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ عَلَيۡهِ تَوَكَّلۡتُۖ وَهُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ ۝١٢٩ ﴾", "note": "سبع مرات", "repeat": 7, "ref": "من قالها حين يصبح ويمسي سبع مرات كفاه الله ما أهمه من أمر الدنيا والآخرة .أخرجه ابن السني برقم 71مرفوعاً وأبو موقوف 4/321،وصحح إسناده شعيب وعبد القادر الأرناؤوط . انظر زاد المعاد 2/ 376"}, {"id": "e13", "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي", "note": "", "repeat": 1, "ref": "أبو داود وابن ماجه وانظر صحيح ابن ماجه 2/332"}, {"id": "e14", "text": "اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم", "note": "", "repeat": 1, "ref": "الترمذي وأبو داود .انظر :صحيح الترمذي3/ 142"}, {"id": "e15", "text": "بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاثاً إذا أصبح وثلاثاً إذا أمسى لم يضره شيء أخرجه أبو داود 4/ 323 والترمذي 5/ 465 وابن ماجه وأحمد . انظر : صحيح ابن ماجه 2/332 وحسن إسناده العلامة ابن باز في تحفة الأخيار ص39"}, {"id": "e16", "text": "رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً", "note": "ثلاث مرات", "repeat": 3, "ref": "من قالها ثلاثاً حين يصبح وحين يمسي كان حقاً على الله أن يرضيه يوم القيامة . أحمد 4/ 337 والنسائي في عمل اليوم والليلة برقم 4 وابن السني برقم 68 وأبو داود 4/418 والترمذي 5/465 وحسنه ابن باز في تحفة الأخيار ص 39"}, {"id": "e17", "text": "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين", "note": "", "repeat": 1, "ref": "الحاكم وصححه ووافقه الذهبي 1/ 545 وانظر صحيح الترغيب والترهيب 1/273"}, {"id": "e18", "text": "أمسينا وأمسى الملك لله رب العالمين، اللهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها", "note": "", "repeat": 1, "ref": "أبو داود 4/ 322 وحسن إسناده شعيب وعبد القادر الأرناؤوط في تحقيق زاد المعاد 2/ 273"}, {"id": "e19", "text": "أمسينا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبيِّنا محمد صلى الله عليه وسلم، وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين", "note": "", "repeat": 1, "ref": "أحمد 3/ 406و 407 وابن السني في عمل اليوم والليلة برقم 34 وانظر : صحيح الجامع 4/ 209"}, {"id": "e20", "text": "سبحان الله وبحمده", "note": "مائة مرة", "repeat": 100, "ref": "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد رواه مسلم4 / 2071"}, {"id": "e21", "text": "لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير", "note": "عشر مرات - أو مرة واحدة عند الكسل", "repeat": 10, "ref": "النسائي في عمل اليوم والليلة برقم 24 وانظر :صحيح الترغيب والترهيب 1/272 ،وتحفة الأخيار لابن باز ص44وانظر فضلها في ص146 ،حديث رقم 255\nأبو داود 4/319 وابن ماجه وأحمد 4/60 وانظر :صحيح الترغيب والترهيب 1/270 ،صحيح أبو داود 3/957 ، وصحيح ابن ماجه 2/331 وزاد المعاد 2/ 377"}, {"id": "e22", "text": "أستغفر الله وأتوب إليه", "note": "مائة مرة في اليوم", "repeat": 100, "ref": "البخاري مع الفتح 11/ 101 ، ومسلم 4/ 2075"}, {"id": "e23", "text": "أعوذ بكلمات الله التامات من شر ما خلق", "note": "ثلاث مرات إذا أمسى", "repeat": 3, "ref": "من قالها حين يمسي ثلاث مرات لم تضره حمة تلك الليلة أخرجه أحمد 2/290 والنسائي في عمل اليوم والليلة برقم 590 وابن السني برقم 68وانظر : صحيح الترمذي 3/187، وصحيح ابن ماجه 2/266 وتحفة الأخيار ص45"}, {"id": "e24", "text": "اللهم صل وسلم على نبينا محمد", "note": "عشر مرات", "repeat": 10, "ref": "من صلى علي حين يُصبح عشراً ، وحين يُمسي عشراً أدركتهُ شفاعتي يوم القيامة... ,رواه الطبراني بإسنادين أحدهما جيد ، انظر الزائد 10/ 120 وصحيح الترغيب والترهيب 1/273"}]}, "sleep": {"key": "sleep", "title": "أذكار النوم", "when": "بالليل قبل ما تنامي", "items": [{"id": "s1", "text": "يجمع كفيه ثم ينفث فيهما فيقرأ:\nبِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝١ ٱللَّهُ ٱلصَّمَدُ ۝٢ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝٣ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ ۝٤ ﴾\nبِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝١ مِن شَرِّ مَا خَلَقَ ۝٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝٥ ﴾\nبِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n﴿ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝١ مَلِكِ ٱلنَّاسِ ۝٢ إِلَٰهِ ٱلنَّاسِ ۝٣ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝٤ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝٥ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ ۝٦ ﴾ ثم يمسح بهما ما استطاع من جسده يبدأبهما على رأسه ووجهه وما أقبل من جسده", "note": "يفعل ذلك ثلاث مرات", "repeat": 3, "ref": "البخاري مع الفتح 9/62ومسلم 4/1723"}, {"id": "s2", "text": "﴿ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ ۝٢٥٥ ﴾", "note": "", "repeat": 1, "ref": "من قرأها إذا أوى إلى فراشه فإنه لن يزال عليه من الله حافظ ولا يقربه شيطان حتى يصبح البخاري مع الفتح 4/487"}, {"id": "s3", "text": "﴿ ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيۡهِ مِن رَّبِّهِۦ وَٱلۡمُؤۡمِنُونَۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيۡنَ أَحَدࣲ مِّن رُّسُلِهِۦۚ وَقَالُواْ سَمِعۡنَا وَأَطَعۡنَاۖ غُفۡرَانَكَ رَبَّنَا وَإِلَيۡكَ ٱلۡمَصِيرُ ۝٢٨٥ لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرࣰا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ ۝٢٨٦ ﴾", "note": "", "repeat": 1, "ref": "من قرأها في ليلة كفتاه، البخاري مع الفتح 9/ 94 ومسلم 1/ 554 ، والآيتان من سورة البقرة ، 285 – 286"}, {"id": "s4", "text": "باسمك ربي وضعت جنبي وبك أرفعه إن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين", "note": "", "repeat": 1, "ref": "إذا قام أحدكم من فراشه ثم رجع إليه فلينفض بصنفة إزاره ثلاث مرات وليسم الله فإنه لا يدري ماذا خلفه عليه بعده وإذا اضطجع فليقل ... الحديث\nالبخاري 11/ 126 .ومسلم 4/ 2084"}, {"id": "s5", "text": "اللهم خَلَقْتَ نفسي وأنت توفَّاها لك مماتها ومَحْياها، إن أحييتها فاحفظها وإن أمتها فاغفر لها، اللهم إني أسألك العافية", "note": "", "repeat": 1, "ref": "رواه مسلم4/ 2083وأحمد بلفظه 2/79"}, {"id": "s6", "text": "اللهم قني عذابك يوم تبعث عبادك", "note": "ثلاث مرات", "repeat": 3, "ref": "كان الرسول صلى الله عليه وسلم إذا أراد أن يرقد وضع يده اليمنى تحت خده ثم يقول .......... الحديث\nأبو داود بلفظه 4/311 وانظر صحيح الترمذي3/ 143"}, {"id": "s7", "text": "باسمِكَ اللهم أموت وأحيا", "note": "", "repeat": 1, "ref": "البخاري مع الفتح 11/113 ومسلم 4/ 2083"}, {"id": "s8", "text": "سبحان الله", "note": "ثلاثاً وثلاثين", "repeat": 33, "ref": "من قال ذلك عندما يأوي إلى فراشه كان خيراً له من خادم البخاري مع الفتح 7/71 ومسلم 4/ 2091"}, {"id": "s9", "text": "الحمد لله", "note": "ثلاثاً وثلاثين", "repeat": 33, "ref": "من قال ذلك عندما يأوي إلى فراشه كان خيراً له من خادم البخاري مع الفتح 7/71 ومسلم 4/ 2091"}, {"id": "s10", "text": "الله أكبر", "note": "أربعاً وثلاثين", "repeat": 34, "ref": "من قال ذلك عندما يأوي إلى فراشه كان خيراً له من خادم البخاري مع الفتح 7/71 ومسلم 4/ 2091"}, {"id": "s11", "text": "اللهم ربَّ السموات السبع،ورب الأرض، ورب العرش العظيم،ربنا ورب كل شيء، فالق الحب والنوى، ومُنزل التوراة والإنجيل والفرقان، أعوذ بك من شر كل شيء أنت آخذٌ بناصيته،اللهم أنت الأول فليس قبلك شيء،وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقض عنا الدَّيْنَ واغننا من الفقر", "note": "", "repeat": 1, "ref": "مسلم 4/ 2084"}, {"id": "s12", "text": "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا فكم ممن لا كافي له ولا مؤوي", "note": "", "repeat": 1, "ref": "مسلم 4/ 2085"}, {"id": "s13", "text": "اللهم عالم الغيب والشهادة، فاطر السموات والأرض، رب كل شيء ومليكه أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي، ومن شر الشيطان وشركه وأن أقترف على نفسي سوءًا أو أجرَّه إلى مسلم", "note": "", "repeat": 1, "ref": "أبو داود 4/ 317 وانظر صحيح سنن الترمذي3/ 142"}, {"id": "s14", "text": "يقرأ ﴿ الٓمٓ ﴾ تنزيل السجدة، و ﴿ تَبَٰرَكَ ٱلَّذِي بِيَدِهِ ٱلۡمُلۡكُ ﴾", "note": "", "repeat": 1, "ref": "الترمذي والنسائي وانظر صحيح الجامع 4/ 255"}, {"id": "s15", "text": "اللهم أسلمت نفسي إليك، وفوضت أمري إليك، ووجهت وجهي إليك، وألجأت ظهري إليك رهبةً ورغبةً إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت وبنبيك الذي أرسلت", "note": "", "repeat": 1, "ref": "إذا أخذت مضجعك فتوضأ وضوءك للصلاة ثم اضطجع على شقك الأيمن، وقل:.... الحديث\nقال صلى الله عليه وسلم لمن قال ذلك : فإن متَّ،متَّ على الفطرة البخاري مع الفتح 11/113 ومسلم 4/ 2081"}]}}, "counters": [{"id": "c1", "text": "أستغفر الله وأتوب إليه", "target": 100, "group": "ورد الاستغفار"}, {"id": "c2", "text": "اللهم صل وسلم على نبينا محمد", "target": 100, "group": "ورد الصلاة على النبي"}, {"id": "b1", "text": "سبحان الله", "target": 33, "group": "الباقيات الصالحات"}, {"id": "b2", "text": "الحمد لله", "target": 33, "group": ""}, {"id": "b3", "text": "لا إله إلا الله", "target": 33, "group": ""}, {"id": "b4", "text": "الله أكبر", "target": 34, "group": ""}]};
+const KEY = 'adhkar_v1';
+const SETORDER = ['morning','evening','sleep'];
+const ARI = '٠١٢٣٤٥٦٧٨٩';
+const ar = n => String(n).replace(/[0-9]/g, d => ARI[+d]);
+
+function today(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+let S = load();
+function load(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ s = {}; }
+  if (s.d !== today()){
+    s = { d: today(), done:{}, rem:{}, cnt:{},
+          targets: s.targets || {}, portion: s.portion || '',
+          bq: s.bq || { page: 0, done: false }, qd: {} };
+  }
+  s.done = s.done || {}; s.rem = s.rem || {}; s.cnt = s.cnt || {};
+  s.targets = s.targets || {}; s.qd = s.qd || {}; s.bq = s.bq || { page:0, done:false };
+  return s;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function buzz(ms){ try { navigator.vibrate && navigator.vibrate(ms || 12); } catch(e){} }
+
+function autoSet(){
+  const h = new Date().getHours();
+  if (h >= 4 && h < 12) return 'morning';
+  if (h >= 12 && h < 20) return 'evening';
+  return 'sleep';
+}
+let cur = autoSet();
+let tab = 'adhkar';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function doneList(k){ return S.done[k] || (S.done[k] = []); }
+function remaining(it){
+  const r = S.rem[it.id];
+  return (r === undefined || r === null) ? it.repeat : r;
+}
+function nextItem(k){
+  const items = DATA.sets[k].items;
+  const d = doneList(k);
+  for (const it of items) if (d.indexOf(it.id) === -1) return it;
+  return null;
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  const set = DATA.sets[cur];
+  const titles = {adhkar: set.title, wird: 'وردي', quran: 'القرآن'};
+  const whens = {adhkar: set.when, wird: 'أعداد تتحسب وتتصفّر كل يوم', quran: 'وردك وسورة البقرة'};
+  $('setName').textContent = titles[tab];
+  $('setWhen').textContent = whens[tab];
+  document.querySelector('.chips').style.display = (tab === 'adhkar') ? 'flex' : 'none';
+  document.querySelector('.bar').style.display = (tab === 'adhkar') ? 'block' : 'none';
+  $('chips').innerHTML = SETORDER.map(k => {
+    const total = DATA.sets[k].items.length;
+    const d = (S.done[k] || []).length;
+    const label = DATA.sets[k].title.replace('أذكار ','');
+    return `<button class="chip ${k===cur?'on':''}" data-set="${k}">${label} ${ar(d)}/${ar(total)}</button>`;
+  }).join('');
+  const total = set.items.length, d = (S.done[cur]||[]).length;
+  $('barFill').style.width = (total ? (d/total*100) : 0) + '%';
+}
+
+/* ---------- adhkar ---------- */
+function renderAdhkar(){
+  const it = nextItem(cur);
+  if (!it){
+    const others = SETORDER.filter(k => k !== cur && nextItem(k));
+    $('main').innerHTML = `<div class="vwrap"><div class="card done">
+        <div class="tick">✓</div>
+        <h2>خلصت ${esc(DATA.sets[cur].title)}</h2>
+        <p>ربنا يتقبل. أذكار ${esc(DATA.sets[cur].title.replace('أذكار ',''))} خلصت النهارده ومش هترجع تاني لحد بكرة.</p>
+      </div>
+      <div style="margin-top:12px">
+        ${others.map(k => `<button class="btn ghost small" data-set="${k}" style="margin-bottom:8px">افتح ${esc(DATA.sets[k].title)}</button>`).join('')}
+        <button class="btn ghost small" data-tab="wird">ورد الاستغفار والصلاة على النبي</button>
+      </div></div>`;
+    $('footbtn').innerHTML = '';
+    return;
+  }
+  const rem = remaining(it);
+  const short = it.text.length < 150;
+  $('main').innerHTML = `<div class="vwrap"><div class="card">
+      <p class="dhikr ${short?'center':''}">${esc(it.text)}</p>
+      ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+      ${it.ref ? `<details class="ref"><summary>الفضل والتخريج</summary><p>${esc(it.ref)}</p></details>` : ''}
+    </div>
+    <div class="pos">${ar((S.done[cur]||[]).length + 1)} من ${ar(DATA.sets[cur].items.length)}</div></div>`;
+  const label = rem > 1 ? `تم · باقي ${ar(rem)}` : 'تم';
+  $('footbtn').innerHTML = `<button class="btn" id="doneBtn">${label}</button>`;
+  $('doneBtn').onclick = () => {
+    buzz();
+    const r = remaining(it) - 1;
+    if (r <= 0){
+      doneList(cur).push(it.id);
+      delete S.rem[it.id];
+      save(); render();
+      if (nextItem(cur)) { /* keep scrolling at top */ }
+      $('main').scrollTop = 0;
+    } else {
+      S.rem[it.id] = r; save(); renderAdhkar();
+    }
+  };
+}
+
+/* ---------- wird ---------- */
+function renderWird(){
+  let html = '';
+  let lastGroup = null;
+  DATA.counters.forEach(c => {
+    const target = S.targets[c.id] || c.target;
+    const n = S.cnt[c.id] || 0;
+    const ok = n >= target;
+    if (c.group && c.group !== lastGroup){ html += `<div class="grp">${esc(c.group)}</div>`; lastGroup = c.group; }
+    html += `<div class="counter">
+      <p class="txt">${esc(c.text)}</p>
+      <div class="crow">
+        <button class="tap ${ok?'ok':''}" data-cnt="${c.id}">${ok ? '✓ ' + ar(n) : ar(n) + ' من ' + ar(target)}</button>
+        <button class="mini" data-dec="${c.id}">−</button>
+      </div>
+      <div class="tgt">
+        <span>العدد اللي عايزاه:</span>
+        <button data-tgt="${c.id}" data-d="10">+</button>
+        <b>${ar(target)}</b>
+        <button data-tgt="${c.id}" data-d="-10">−</button>
+      </div>
+    </div>`;
+  });
+  $('main').innerHTML = '<div class="vwrap">' + html + '</div>';
+  $('footbtn').innerHTML = '';
+  $('main').querySelectorAll('[data-cnt]').forEach(b => b.onclick = () => {
+    const id = b.dataset.cnt; buzz(10);
+    S.cnt[id] = (S.cnt[id] || 0) + 1; save(); renderWird();
+  });
+  $('main').querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+    const id = b.dataset.dec;
+    S.cnt[id] = Math.max(0, (S.cnt[id] || 0) - 1); save(); renderWird();
+  });
+  $('main').querySelectorAll('[data-tgt]').forEach(b => b.onclick = () => {
+    const id = b.dataset.tgt, d = +b.dataset.d;
+    const c = DATA.counters.find(x => x.id === id);
+    S.targets[id] = Math.max(1, (S.targets[id] || c.target) + d); save(); renderWird();
+  });
+}
+
+/* ---------- quran ---------- */
+function renderQuran(){
+  const qd = !!S.qd[S.d];
+  const bq = S.bq || { page: 0, done: false };
+  $('main').innerHTML = `<div class="vwrap">
+    <div class="qbox">
+      <h3>ورد القرآن</h3>
+      <p class="hint">اكتبي الورد اللي عايزاه (صفحة، ربع، ٥ دقايق...) وهيفضل محفوظ كل يوم.</p>
+      <input id="portion" value="${esc(S.portion || '')}" placeholder="مثلاً: صفحة بعد الفجر">
+      <div style="margin-top:12px">
+        <button class="btn small ${qd?'ghost':''}" id="qdBtn">${qd ? '✓ خلصت ورد النهارده' : 'خلصت ورد النهارده'}</button>
+      </div>
+    </div>
+    <div class="qbox">
+      <h3>سورة البقرة</h3>
+      <p class="hint">حدّدي الصفحة اللي وقفتي عندها في المصحف بتاعك.</p>
+      <div class="pagebox">
+        <button data-bq="1">+</button>
+        <div class="num">${bq.done ? '✓' : (bq.page ? ar(bq.page) : '—')}<small>${bq.done ? 'خلصتيها' : 'صفحة'}</small></div>
+        <button data-bq="-1">−</button>
+      </div>
+      <div class="stat">${bq.page ? 'وصلتي لصفحة ' + ar(bq.page) : 'لسه ما بدأتيش'}</div>
+      <div style="margin-top:12px">
+        <button class="btn small ${bq.done?'ghost':''}" id="bqDone">${bq.done ? '✓ خلصت سورة البقرة' : 'خلصت سورة البقرة'}</button>
+      </div>
+    </div></div>`;
+  $('footbtn').innerHTML = '';
+  const inp = $('portion');
+  inp.oninput = () => { S.portion = inp.value; save(); };
+  $('qdBtn').onclick = () => {
+    buzz(); if (qd) delete S.qd[S.d]; else S.qd[S.d] = true; save(); renderQuran();
+  };
+  $('main').querySelectorAll('[data-bq]').forEach(b => b.onclick = () => {
+    const d = +b.dataset.bq;
+    const p = Math.max(0, (S.bq.page || 0) + d);
+    S.bq = { page: p, done: false }; save(); renderQuran();
+  });
+  $('bqDone').onclick = () => {
+    buzz(); S.bq = { page: S.bq.page || 0, done: !S.bq.done }; save(); renderQuran();
+  };
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderHeader();
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'adhkar') renderAdhkar();
+  else if (tab === 'wird') renderWird();
+  else renderQuran();
+}
+
+document.addEventListener('click', e => {
+  const chip = e.target.closest('[data-set]');
+  if (chip){ cur = chip.dataset.set; tab = 'adhkar'; render(); $('main').scrollTop = 0; return; }
+  const t = e.target.closest('[data-tab]');
+  if (t){ tab = t.dataset.tab; render(); $('main').scrollTop = 0; return; }
+});
+$('srcBtn').onclick = () => $('sheet').classList.add('on');
+$('closeSheet').onclick = () => $('sheet').classList.remove('on');
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); };
+
+render();
+</script>
+</body>
+</html>
