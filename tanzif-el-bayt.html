@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ef">
+<title>تنظيف البيت</title>
+<style>
+:root{
+  --bg:#f7f4ef; --card:#ffffff; --ink:#2c2a27; --muted:#8d8578;
+  --line:#e9e3d8; --accent:#3f7f6b; --accent-soft:#e4efe9; --pin:#b7862b; --pin-soft:#f8ecd2;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+  font-size:16px; line-height:1.55;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+}
+.hrow{display:flex;align-items:center;gap:10px}
+.back{
+  border:none;background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;
+  font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.htitle{font-size:19px;font-weight:700;flex:1}
+.hdate{font-size:12px;color:var(--muted);margin-top:2px}
+h2{font-size:15px;color:#6d675d;font-weight:700;margin:20px 4px 8px;display:flex;align-items:center;gap:7px}
+h2 .ic{color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.room{
+  background:var(--card);border:none;border-radius:18px;padding:14px 10px 12px;text-align:center;
+  font-family:inherit;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.05);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.room:active{transform:scale(.98)}
+.room.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:15px 12px}
+.room.wide .nm{margin-top:0}
+.room .emoji{height:34px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.room .nm{font-size:15px;font-weight:700;margin-top:4px}
+.room .sub{font-size:12px;color:var(--muted)}
+.room .sub b{color:var(--accent);font-weight:700}
+.todaycard{
+  width:100%;border:none;font-family:inherit;text-align:right;color:#fff;
+  background:linear-gradient(135deg,#3f7f6b,#2f6a58);
+  border-radius:20px;padding:16px;margin-top:4px;box-shadow:0 2px 10px rgba(47,106,88,.25);
+  display:block;
+}
+.todaycard .t1{font-size:17px;font-weight:700}
+.todaycard .t2{font-size:13px;opacity:.9;margin-top:2px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:#fff;border-radius:999px;transition:width .25s}
+.task{
+  display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;
+  padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.task .txt{flex:1;font-size:15.5px}
+.task.done .txt{text-decoration:line-through;color:#a9a29a}
+.check{
+  width:32px;height:32px;border-radius:50%;border:2px solid #cfc7b9;background:transparent;
+  flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;
+  font-family:inherit;padding:0;
+}
+.check.on{background:var(--accent);border-color:var(--accent)}
+.check.pinned{background:var(--pin-soft);border-color:#e6cf9c;color:#b7862b}
+.pin{
+  border:none;background:#f4efe6;color:#948b7c;border-radius:999px;
+  padding:5px 12px;font-size:12.5px;font-family:inherit;flex:none;
+}
+.pin.on{background:var(--pin-soft);color:var(--pin);font-weight:700}
+.tag{
+  font-size:11px;background:var(--pin-soft);color:var(--pin);border-radius:999px;padding:2px 8px;
+  font-weight:700;flex:none;
+}
+.hint{font-size:13px;color:var(--muted);margin:2px 4px 12px}
+.empty{background:var(--card);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted);font-size:15px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);backdrop-filter:blur(8px);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+}
+.navin{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.navbtn{
+  flex:1;border:none;border-radius:14px;padding:12px 8px;font-family:inherit;font-size:15px;
+  background:#f1ece2;color:#5d564c;font-weight:600;
+}
+.navbtn.on{background:var(--accent-soft);color:#2f6a58}
+.navbtn .n{font-size:12px;font-weight:700;opacity:.8}
+.clear{
+  display:block;width:100%;margin:22px 0 8px;border:none;background:transparent;color:#a29a8d;
+  font-family:inherit;font-size:13px;text-decoration:underline;padding:10px;
+}
+.doneall{background:var(--accent-soft);color:#2f6a58;border-radius:14px;padding:14px;text-align:center;font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="hrow">
+  <button class="back" id="backBtn" style="display:none" aria-label="رجوع"><svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div style="flex:1">
+    <div class="htitle" id="hTitle">تنظيف البيت</div>
+    <div class="hdate" id="hDate"></div>
+  </div>
+</div></div></header>
+<main class="wrap" id="app"></main>
+<nav><div class="navin">
+  <button class="navbtn" id="navHome">الرئيسية</button>
+  <button class="navbtn" id="navToday">النهاردة <span class="n" id="navCount"></span></button>
+</div></nav>
+<script>
+var ROOMS = [
+ {id:"bed", name:"أوضة نوم", emoji:"🛏️", tasks:[
+  "ترتيب السرير وشد الملاية",
+  "فتح الشباك وتهوية الأوضة",
+  "مسح الكومودينو",
+  "مسح التسريحة والمراية",
+  "ترتيب الدولاب وطبقان الهدوم",
+  "لمّ الهدوم المكرمشة وتعليقها",
+  "تغيير ملاية السرير",
+  "كنس السجاد",
+  "مسح الأرضية",
+  "غبار تحت السرير",
+  "مسح أبواب الدولاب والكوالين",
+  "ترتيب الشاحن والأسلاك",
+  "تفريغ سلة المهملات",
+  "غبار اللمبات والنجف",
+  "ترتيب الشباشب والشنط",
+  "غسل الستائر"
+ ]},
+ {id:"kids", name:"أوضة أطفال", emoji:"🧸", tasks:[
+  "ترتيب السرير",
+  "لمّ اللعب وترتيبها في الصناديق",
+  "رمي اللعب المكسورة والورق",
+  "ترتيب الدولاب وهدوم الأطفال",
+  "ترتيب الكتب والقصص",
+  "مسح الكومودينو والرفوف",
+  "غبار تحت السرير",
+  "كنس السجاد",
+  "مسح الأرضية",
+  "فتح الشباك وتهوية الأوضة",
+  "مسح باب الدولاب",
+  "تفريغ سلة المهملات",
+  "غسل الدباديب والألعاب القماش",
+  "مسح الشنطة المدرسية والكوتشي",
+  "ترتيب الملايات والبطانيات",
+  "مسح ترابيزة المكتب"
+ ]},
+ {id:"living", name:"ليفينج روم", emoji:"🛋️", tasks:[
+  "ترتيب الكنب والكوشينات",
+  "نفض الكنب",
+  "مسح الترابيزة",
+  "مسح شاشة التليفزيون",
+  "ترتيب الريموت والأسلاك",
+  "غبار الرفوف والديكور",
+  "كنس السجاد",
+  "مسح الأرضية",
+  "ترتيب الجرايد والمجلات",
+  "مسح الشبابيك",
+  "غبار النجف واللمبات",
+  "تفريغ سلة المهملات",
+  "تهوية الأوضة",
+  "مسح باب الأوضة والكوالين",
+  "ترتيب الشنط والأحذية عند الباب",
+  "غسل الكوشينات"
+ ]},
+ {id:"dining", name:"أوضة السفرة", emoji:"🍽️", tasks:[
+  "مسح السفرة",
+  "ترتيب الكراسي",
+  "مسح البوفيه",
+  "غبار النيش",
+  "تلميع الأنتيكات والديكور",
+  "ترتيب أطقم الضيافة",
+  "تلميع الفضيات",
+  "مسح المراية",
+  "كنس السجاد",
+  "مسح الأرضية",
+  "مسح درج البوفيه من جوه",
+  "غبار النجفة",
+  "مسح الشباك",
+  "تفريغ سلة المهملات",
+  "تهوية الأوضة"
+ ]},
+ {id:"salon", name:"أوضة الصالون", emoji:"🪑", tasks:[
+  "ترتيب الكنب والكوشينات",
+  "نفض الكنب",
+  "مسح الترابيزات",
+  "غبار الرفوف والديكور",
+  "كنس السجاد",
+  "مسح الأرضية",
+  "مسح الشبابيك والستائر",
+  "تلميع المرايا",
+  "غبار النجف واللمبات",
+  "مسح باب الأوضة",
+  "تفريغ سلة المهملات",
+  "تهوية الأوضة",
+  "ترتيب الكروت والصور",
+  "مسح الأنتيكة والتحف",
+  "غسل الكوشينات"
+ ]},
+ {id:"kitchen", name:"المطبخ", emoji:"🍳", tasks:[
+  "غسل المواعين",
+  "ترتيب الحوض وتنظيفه",
+  "مسح الرخام والأسطح",
+  "تنظيف البوتاجاز",
+  "تنظيف الشفاط",
+  "مسح الدولاب من بره",
+  "ترتيب الدولاب من جوه",
+  "مسح التلاجة من بره",
+  "تنظيم التلاجة ورمي القديم",
+  "تنظيف الميكروويف",
+  "تنظيف الكاتيل",
+  "تلميع الحنفية",
+  "كنس الأرضية",
+  "مسح الأرضية",
+  "مسح البلاط والحوائط",
+  "تفريغ سلة الزبالة وغسلها",
+  "ترتيب شنطة السوق والبقالة",
+  "تغيير فوطة المطبخ والسفنجة"
+ ]},
+ {id:"bath", name:"الحمام", emoji:"🚿", tasks:[
+  "تنظيف الحوض والمراية",
+  "تنظيف التواليت من جوه وبره",
+  "تنظيف البانيو أو الدش",
+  "مسح السيراميك",
+  "مسح الحوائط",
+  "تلميع الحنفيات",
+  "تنظيف فتحة الصرف",
+  "كنس الأرضية",
+  "مسح الأرضية بالكلور",
+  "ترتيب الشامبو والصابون",
+  "مسح الرفوف والدولاب",
+  "تفريغ سلة المهملات",
+  "تغيير الفوطة وسجادة الحمام",
+  "تهوية الحمام"
+ ]}
+];
+</script>
+<script>
+var ICONS={
+ bed:'<path d="M2 5v15"/><path d="M2 9h18a2 2 0 0 1 2 2v9"/><path d="M2 17h20"/><path d="M6 9v8"/>',
+ kids:'<rect x="2.5" y="13.5" width="8" height="8" rx="2"/><rect x="13.5" y="13.5" width="8" height="8" rx="2"/><rect x="8" y="2.5" width="8" height="8" rx="2"/>',
+ living:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0z"/><path d="M12 8v3"/><path d="M4 18v2"/><path d="M20 18v2"/>',
+ dining:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/>',
+ salon:'<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+ kitchen:'<path d="M4 10h16"/><path d="M6 10v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6"/><path d="M9 7V4.5"/><path d="M15 7V4.5"/><path d="M2 12.5h2"/><path d="M20 12.5h2"/>',
+ bath:'<path d="M4 20V7a3 3 0 0 1 6 0"/><path d="M10 7h8"/><path d="M14 10v2"/><path d="M14 15v1"/><path d="M18 12v1"/><path d="M10 13v1"/><path d="M18 17v1"/>'
+};
+function icon(id,size){ return '<svg class="ic" width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+(ICONS[id]||'')+'</svg>'; }
+
+var KEY="tanzif-v1";
+var S={pinned:{},days:{}};
+try{ var raw=localStorage.getItem(KEY); if(raw){ var p=JSON.parse(raw); if(p&&typeof p==="object"){ S.pinned=p.pinned||{}; S.days=p.days||{}; } } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function pad(n){ return n<10?"0"+n:""+n; }
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function day(){ var k=todayKey(); if(!S.days[k]) S.days[k]={picked:[],done:[]}; if(!S.days[k].picked) S.days[k].picked=[]; if(!S.days[k].done) S.days[k].done=[]; return S.days[k]; }
+function tid(r,i){ return r+"#"+i; }
+function isPinned(id){ return !!S.pinned[id]; }
+function isPicked(id){ return day().picked.indexOf(id)>=0; }
+function isDone(id){ return day().done.indexOf(id)>=0; }
+function togglePin(id){ if(S.pinned[id]) delete S.pinned[id]; else S.pinned[id]=1; save(); render(); }
+function togglePick(id){ var d=day(); var i=d.picked.indexOf(id); if(i>=0) d.picked.splice(i,1); else d.picked.push(id); save(); render(); }
+function toggleDone(id){ var d=day(); var i=d.done.indexOf(id); if(i>=0) d.done.splice(i,1); else d.done.push(id); save(); render(); }
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+function todayList(){
+  var out=[];
+  for(var r=0;r<ROOMS.length;r++){
+    var room=ROOMS[r];
+    for(var i=0;i<room.tasks.length;i++){
+      var id=tid(room.id,i);
+      if(isPinned(id)||isPicked(id)) out.push({id:id,room:room,task:room.tasks[i],pinned:isPinned(id)});
+    }
+  }
+  return out;
+}
+function roomStats(room){
+  var sel=0,done=0;
+  for(var i=0;i<room.tasks.length;i++){
+    var id=tid(room.id,i);
+    if(isPinned(id)||isPicked(id)){ sel++; if(isDone(id)) done++; }
+  }
+  return {sel:sel,done:done};
+}
+var view={name:"home",room:null},lastKey="";
+var app=document.getElementById("app"),hTitle=document.getElementById("hTitle"),hDate=document.getElementById("hDate"),
+    backBtn=document.getElementById("backBtn"),navHome=document.getElementById("navHome"),
+    navToday=document.getElementById("navToday"),navCount=document.getElementById("navCount");
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderHome(){
+  var list=todayList(), doneN=0;
+  for(var i=0;i<list.length;i++) if(isDone(list[i].id)) doneN++;
+  var h="";
+  h+='<button class="todaycard" data-go="today">';
+  h+='<div class="t1">النهاردة</div>';
+  if(list.length===0) h+='<div class="t2">لسه مختارتش حاجة — افتحي الأوضة واختاري اللي هتعمليه</div>';
+  else h+='<div class="t2">'+doneN+' من '+list.length+' خلصوا</div>';
+  if(list.length) h+='<div class="bar"><i style="width:'+Math.round(doneN/list.length*100)+'%"></i></div>';
+  h+='</button>';
+  h+='<h2>الأوض</h2><div class="grid">';
+  for(var r=0;r<ROOMS.length;r++){
+    var room=ROOMS[r], st=roomStats(room);
+    var sub = st.sel? '<b>'+st.sel+'</b> مختار'+(st.done?' · '+st.done+' خلص':'') : 'مفيش حاجة مختارة';
+    var wide = (r===ROOMS.length-1 && ROOMS.length%2===1) ? " wide" : "";
+    h+='<button class="room'+wide+'" data-room="'+room.id+'"><div class="emoji">'+icon(room.id,32)+'</div><div class="nm">'+esc(room.name)+'</div><div class="sub">'+sub+'</div></button>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+}
+function renderRoom(room){
+  var h='<div class="hint">اختاري اللي هتعمليه النهاردة. اللي عليه «دايمًا» بيفضل في روتينك كل يوم.</div>';
+  var st=roomStats(room);
+  h+='<div class="hint" style="color:#3f7f6b;font-weight:600">مختار النهاردة: '+st.sel+'</div>';
+  for(var i=0;i<room.tasks.length;i++){
+    var id=tid(room.id,i), pinned=isPinned(id), picked=isPicked(id);
+    var cls = pinned? "check pinned" : (picked? "check on" : "check");
+    var mark = (pinned||picked)? "✓" : "";
+    h+='<div class="task">';
+    h+='<button class="'+cls+'" data-pick="'+id+'"'+(pinned?' data-locked="1"':'')+'>'+mark+'</button>';
+    h+='<div class="txt">'+esc(room.tasks[i])+'</div>';
+    h+='<button class="pin'+(pinned?' on':'')+'" data-pin="'+id+'">'+(pinned?'دايمًا ✓':'دايمًا')+'</button>';
+    h+='</div>';
+  }
+  app.innerHTML=h;
+}
+function renderToday(){
+  var list=todayList();
+  if(list.length===0){
+    app.innerHTML='<div class="empty" style="margin-top:16px">لسه مختارتش حاجة النهاردة.<br>افتحي أي أوضة واختاري اللي هتعمليه،<br>وهتلاقيه هنا.</div>';
+    return;
+  }
+  var doneN=0;
+  for(var i=0;i<list.length;i++) if(isDone(list[i].id)) doneN++;
+  var h='<div class="hint">'+doneN+' من '+list.length+' خلصوا</div>';
+  if(doneN===list.length) h+='<div class="doneall"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-4px;margin-left:6px"><path d="M20 6L9 17l-5-5"/></svg>خلصتي النهاردة</div>';
+  var cur="";
+  for(var j=0;j<list.length;j++){
+    var it=list[j];
+    if(it.room.id!==cur){ cur=it.room.id; h+='<h2>'+icon(it.room.id,18)+esc(it.room.name)+'</h2>'; }
+    var d=isDone(it.id);
+    h+='<div class="task'+(d?' done':'')+'">';
+    h+='<button class="check'+(d?' on':'')+'" data-done="'+it.id+'">'+(d?'✓':'')+'</button>';
+    h+='<div class="txt">'+esc(it.task)+'</div>';
+    if(it.pinned) h+='<span class="tag">دايمًا</span>';
+    h+='</div>';
+  }
+  h+='<button class="clear" id="clearPicks">مسح اختيارات النهاردة (الدايمًا هيفضل)</button>';
+  app.innerHTML=h;
+  var c=document.getElementById("clearPicks");
+  if(c) c.onclick=function(){
+    if(confirm("تمسحي اختيارات النهاردة؟ اللي عليه «دايمًا» هيفضل.")){
+      day().picked=[]; save(); render();
+    }
+  };
+}
+function render(){
+  var d=new Date();
+  var dstr;
+  try{ dstr=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}); }catch(e){ dstr=d.toDateString(); }
+  var list=todayList(), doneN=0;
+  for(var i=0;i<list.length;i++) if(isDone(list[i].id)) doneN++;
+  navCount.textContent = list.length? doneN+"/"+list.length : "";
+  navHome.className="navbtn"+(view.name!=="today"?" on":"");
+  navToday.className="navbtn"+(view.name==="today"?" on":"");
+  if(view.name==="home"){
+    hTitle.textContent="تنظيف البيت"; hDate.textContent=dstr; backBtn.style.display="none"; renderHome();
+  } else if(view.name==="room"){
+    var room=null;
+    for(var r=0;r<ROOMS.length;r++) if(ROOMS[r].id===view.room) room=ROOMS[r];
+    hTitle.textContent=room?room.name:"";
+    hDate.textContent=dstr; backBtn.style.display="flex"; renderRoom(room);
+  } else {
+    hTitle.textContent="النهاردة"; hDate.textContent=dstr; backBtn.style.display="none"; renderToday();
+  }
+  var key=view.name+"|"+(view.room||"");
+  if(key!==lastKey){ lastKey=key; window.scrollTo(0,0); }
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target;
+  while(t&&t!==document.body&&!(t.getAttribute&&(t.getAttribute("data-room")||t.getAttribute("data-pick")||t.getAttribute("data-pin")||t.getAttribute("data-done")||t.getAttribute("data-go")))) t=t.parentNode;
+  if(!t||t===document.body) return;
+  var v;
+  if((v=t.getAttribute("data-room"))){ buzz(); view={name:"room",room:v}; render(); return; }
+  if((v=t.getAttribute("data-go"))){ buzz(); view={name:v,room:null}; render(); return; }
+  if((v=t.getAttribute("data-pin"))){ buzz(); togglePin(v); return; }
+  if((v=t.getAttribute("data-pick"))){
+    if(t.getAttribute("data-locked")) return;
+    buzz(); togglePick(v); return;
+  }
+  if((v=t.getAttribute("data-done"))){ buzz(); toggleDone(v); return; }
+});
+backBtn.onclick=function(){ view={name:"home",room:null}; render(); };
+navHome.onclick=function(){ view={name:"home",room:null}; render(); };
+navToday.onclick=function(){ view={name:"today",room:null}; render(); };
+render();
+</script>
+</body>
+</html>
